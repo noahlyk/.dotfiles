@@ -3,7 +3,7 @@ return {
         "akinsho/git-conflict.nvim",
         event = "BufRead",
         version = "*",
-        config = {
+        opts = {
             default_mappings = true,
             default_commands = true,
             disable_diagnostics = false,
