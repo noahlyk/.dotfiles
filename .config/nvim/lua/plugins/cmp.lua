@@ -1,100 +1,48 @@
+-- Completion: blink.cmp (replaces nvim-cmp). Prebuilt fuzzy matcher is
+-- downloaded automatically; it silently falls back to Lua if that fails.
 return {
   {
-    'hrsh7th/nvim-cmp',
-    event = "InsertEnter",
+    "saghen/blink.cmp",
+    version = "1.*",
+    event = { "InsertEnter", "CmdlineEnter" },
     dependencies = {
-      'hrsh7th/cmp-nvim-lsp',
-      'L3MON4D3/LuaSnip',
-      'saadparwaiz1/cmp_luasnip',
-      'hrsh7th/cmp-buffer',
-      'hrsh7th/cmp-path',
-      'hrsh7th/cmp-cmdline',
+      "L3MON4D3/LuaSnip",
+      "rafamadriz/friendly-snippets",
     },
+    opts = {
+      keymap = {
+        preset = "none",
+        ["<C-Space>"] = { "show", "show_documentation", "hide_documentation" },
+        ["<CR>"] = { "accept", "fallback" },
+        ["<Tab>"] = { "select_next", "snippet_forward", "fallback" },
+        ["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
+        ["<Down>"] = { "select_next", "fallback" },
+        ["<Up>"] = { "select_prev", "fallback" },
+        ["<C-e>"] = { "hide", "fallback" },
+        ["<C-d>"] = { "scroll_documentation_up", "fallback" },
+        ["<C-u>"] = { "scroll_documentation_down", "fallback" },
+      },
+      snippets = { preset = "luasnip" },
+      sources = { default = { "lsp", "path", "snippets", "buffer" } },
+      completion = {
+        ghost_text = { enabled = true },
+        documentation = { auto_show = true, auto_show_delay_ms = 200 },
+        menu = { border = "rounded" },
+      },
+      signature = { enabled = true, window = { border = "rounded" } },
+      cmdline = {
+        keymap = { preset = "cmdline" },
+        completion = { menu = { auto_show = true } },
+      },
+      fuzzy = { implementation = "prefer_rust" },
+    },
+    opts_extend = { "sources.default" },
+  },
+  {
+    "L3MON4D3/LuaSnip",
+    lazy = true,
     config = function()
-      local cmp = require 'cmp'
-      local luasnip = require 'luasnip'
-
-      local ok, lspkind = pcall(require, 'lspkind')
-
-      cmp.setup {
-        snippet = {
-          expand = function(args)
-            luasnip.lsp_expand(args.body)
-          end,
-        },
-        mapping = cmp.mapping.preset.insert {
-          ['<C-d>'] = cmp.mapping.scroll_docs(-4),
-          ['<C-u>'] = cmp.mapping.scroll_docs(4),
-          ['<C-Space>'] = cmp.mapping.complete(),
-          ['<CR>'] = cmp.mapping.confirm {
-            behavior = cmp.ConfirmBehavior.Replace,
-            select = true,
-          },
-          ['<Tab>'] = cmp.mapping(function(fallback)
-            if cmp.visible() then
-              cmp.select_next_item()
-            elseif luasnip.expand_or_jumpable() then
-              luasnip.expand_or_jump()
-            else
-              fallback()
-            end
-          end, { 'i', 's' }),
-          ['<S-Tab>'] = cmp.mapping(function(fallback)
-            if cmp.visible() then
-              cmp.select_prev_item()
-            elseif luasnip.jumpable(-1) then
-              luasnip.jump(-1)
-            else
-              fallback()
-            end
-          end, { 'i', 's' }),
-          ['<Down>'] = cmp.mapping.select_next_item(),
-          ['<Up>'] = cmp.mapping.select_prev_item(),
-        },
-        sources = cmp.config.sources({
-          { name = 'nvim_lsp' },
-          { name = 'luasnip' },
-          { name = 'buffer' },
-          { name = 'path' },
-        }),
-        formatting = ok and {
-          format = lspkind.cmp_format({
-            mode = 'symbol_text',
-            maxwidth = 50,
-            ellipsis_char = '...',
-          })
-        } or nil,
-        experimental = {
-          ghost_text = true,
-        },
-      }
-
-      -- Set configuration for specific filetype
-      cmp.setup.filetype('gitcommit', {
-        sources = cmp.config.sources({
-          { name = 'git' },
-        }, {
-          { name = 'buffer' },
-        })
-      })
-
-      -- Use buffer source for `/` and `?`
-      cmp.setup.cmdline({ '/', '?' }, {
-        mapping = cmp.mapping.preset.cmdline(),
-        sources = {
-          { name = 'buffer' }
-        }
-      })
-
-      -- Use cmdline & path source for ':'
-      cmp.setup.cmdline(':', {
-        mapping = cmp.mapping.preset.cmdline(),
-        sources = cmp.config.sources({
-          { name = 'path' }
-        }, {
-          { name = 'cmdline' }
-        })
-      })
-    end
-  }
+      require("luasnip.loaders.from_vscode").lazy_load()
+    end,
+  },
 }
