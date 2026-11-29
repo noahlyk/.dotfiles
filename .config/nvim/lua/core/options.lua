@@ -5,6 +5,10 @@ vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '  -- was 'localmapleader' (not a real option) -> localleader was unset
 
 vim.filetype.add({ extension = { ron = "ron" } })
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "ron",
+  callback = function() vim.bo.commentstring = "// %s" end,
+})
 
 o.clipboard = 'unnamedplus'
 

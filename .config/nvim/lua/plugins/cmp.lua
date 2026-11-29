@@ -23,7 +23,13 @@ return {
         ["<C-u>"] = { "scroll_documentation_down", "fallback" },
       },
       snippets = { preset = "luasnip" },
-      sources = { default = { "lsp", "path", "snippets", "buffer" } },
+      sources = {
+        default = { "lsp", "path", "snippets", "buffer" },
+        per_filetype = { lua = { inherit_defaults = true, "lazydev" } },
+        providers = {
+          lazydev = { name = "LazyDev", module = "lazydev.integrations.blink", score_offset = 100 },
+        },
+      },
       completion = {
         ghost_text = { enabled = true },
         documentation = { auto_show = true, auto_show_delay_ms = 200 },

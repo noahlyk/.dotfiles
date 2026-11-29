@@ -17,13 +17,9 @@ local servers = {
       settings = {
         Lua = {
           runtime = { version = "LuaJIT" },
-          diagnostics = { globals = { "vim" } },
           hint = { enable = true },
           completion = { callSnippet = "Replace" },
-          workspace = {
-            library = { vim.env.VIMRUNTIME .. "/lua" },
-            checkThirdParty = false,
-          },
+          workspace = { checkThirdParty = false }, -- vim/plugin types come from lazydev.nvim
         },
       },
     },
@@ -135,6 +131,12 @@ return {
   },
 
   { "b0o/SchemaStore.nvim", lazy = true },
+
+  {
+    "folke/lazydev.nvim",
+    ft = "lua",
+    opts = { library = { { path = "${3rd}/luv/library", words = { "vim%.uv" } } } },
+  },
 
   {
     "neovim/nvim-lspconfig",
