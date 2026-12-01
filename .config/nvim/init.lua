@@ -13,3 +13,4 @@ vim.g.loaded_python3_provider = 0
 require "core.options"
 require "core.lazy"
 require "core.mappings"
+require "core.ron"
