@@ -113,17 +113,78 @@ MODULES = {
 }
 
 # top processes by cpu / by memory, one row each (minus our own process
-# group, i.e. the popup's renders)
+# group, i.e. the popup's renders, and the popup's own kitty)
 DIMESC = "\\033[38;2;" + rgb(DIM) + "m"
 for i in (1, 2, 3):
     MODULES["topcpu%d" % i] = ("\uf201", "cpu #%d" % i, {"type": "command", "format": "{result}", "text":
-        "g=$(ps -o pgid= -p $$ | tr -d ' '); ps -eo pgid,pcpu,pmem,comm --sort=-pcpu --no-headers | awk -v g=$g '$1 != g' | cut -c8- | sed -n %dp | "
+        "g=$(ps -o pgid= -p $$ | tr -d ' '); ps -eo pgid,pid,pcpu,pmem,comm --sort=-pcpu --no-headers | awk -v g=$g -v k=${KITTY_PID:-0} '$1 != g && $2 != k { $1 = $2 = \"\"; sub(/^ +/, \"\"); print }' | sed -n %dp | "
         "awk '{c = $1; m = $2; $1 = $2 = \"\"; sub(/^ +/, \"\"); printf \"%%s%%%% cpu  %s%%s%%%% mem  %%s\", c, m, $0}'" % (i, DIMESC)})
     MODULES["topmem%d" % i] = ("\uefc5", "mem #%d" % i, {"type": "command", "format": "{result}", "text":
-        "g=$(ps -o pgid= -p $$ | tr -d ' '); ps -eo pgid,rss,comm --sort=-rss --no-headers | awk -v g=$g '$1 != g' | cut -c8- | sed -n %dp | "
+        "g=$(ps -o pgid= -p $$ | tr -d ' '); ps -eo pgid,pid,rss,comm --sort=-rss --no-headers | awk -v g=$g -v k=${KITTY_PID:-0} '$1 != g && $2 != k { $1 = $2 = \"\"; sub(/^ +/, \"\"); print }' | sed -n %dp | "
         "awk '{r = $1; $1 = \"\"; sub(/^ +/, \"\"); printf \"%%.1f GiB  %s%%s\", r / 1048576, $0}'" % (i, DIMESC)})
 
-SECTION_COLOR = {"packages": SECONDARY, "niri": PRIMARY, "audio": TERTIARY, "gpu": SECONDARY, "health": ERROR, "top": TERTIARY,
+# more local one-liners for the full page (all a few ms; no network)
+def cmd(icon, label, text):
+    return (icon, label, {"type": "command", "format": "{result}", "text": text})
+
+DIMC = "\\033[38;2;" + rgb(DIM) + "m"
+TXTC = "\\033[38;2;" + rgb(TEXT) + "m"
+MODULES.update({
+    "kmods":    cmd("", "modules", "printf '%s ' $(wc -l < /proc/modules); printf '" + DIMC + "loaded'"),
+    "zram":     cmd("", "zram",
+                    "read o c _ < /sys/block/zram0/mm_stat 2>/dev/null && "
+                    "a=$(sed 's/.*\\[\\(.*\\)\\].*/\\1/' /sys/block/zram0/comp_algorithm) && "
+                    "awk -v o=$o -v c=$c -v a=$a 'BEGIN { printf \"%.1f GiB " + DIMC + "-> " + TXTC + "%.1f GiB " + DIMC + "x%.1f %s\", o/2^30, c/2^30, (c ? o/c : 0), a }'"),
+    "upgraded": cmd("", "upgraded",
+                    "d=$(tac /var/log/pacman.log 2>/dev/null | grep -m1 'starting full system upgrade' | cut -c2-11); "
+                    "[ -n \"$d\" ] && printf '%s " + DIMC + "%s' \"$d\" \"$(n=$(( ($(date +%s) - $(date -d \"$d\" +%s)) / 86400 )); [ $n = 0 ] && echo today || echo $n days ago)\""),
+    "niriup":   cmd("", "niri up", "ps -o etime= -p $(pgrep -o -x niri) | tr -d ' '"),
+    "timer":    cmd("", "timer",
+                    "systemctl list-timers -o json 2>/dev/null | jq -r --argjson now $(date +%s%6N) "
+                    "'[.[] | select(.next > $now + 60000000)] | sort_by(.next) | .[0] | "
+                    "\"\\(.unit | sub(\"[.]timer$\"; \"\")) \\((.next - $now) / 60000000 | floor)\"' | "
+                    "{ read -r u m; printf '%s " + DIMC + "in %s min' \"$u\" \"$m\"; }"),
+    "dotfiles": cmd("", "dotfiles",
+                    "printf '%s changed  %s unpushed' $(git -C ~/.dotfiles status --porcelain 2>/dev/null | wc -l) "
+                    "$(git -C ~/.dotfiles rev-list --count @{u}..HEAD 2>/dev/null || echo ?)"),
+    "keymux":   cmd("", "keymux",
+                    "if pgrep -x keymux >/dev/null; then printf 'running " + DIMC + "%s' \"$(keymux --version 2>/dev/null | cut -d' ' -f2)\"; "
+                    "else printf 'not running'; fi"),
+    "wall":     cmd("", "wall",
+                    "printf '%s " + DIMC + "%s' \"$(basename \"$(jq -r .wallpaperPath ~/.local/state/DankMaterialShell/session.json)\")\" "
+                    "\"$(jq -r .matugenScheme ~/.config/DankMaterialShell/settings.json)\""),
+    "drives+":  ("", "drive",   {"type": "physicaldisk", "temp": True,
+                                       "format": "{name} " + D + "{size}  {temperature}"}),
+    "diskio+":  ("", "disk io", {"type": "diskio",
+                                       "format": "{size-read} " + D + "read  " + C(TEXT) + "{size-written} " + D + "write  {dev-path}"}),
+    "opengl+":  ("", "opengl",  {"type": "opengl", "format": "{version}"}),
+})
+
+
+def banner(text, font="slant"):
+    """figlet text, coloured lilac -> pink across its width, baked in at
+    generation time so the popup does not need figlet."""
+    import subprocess
+    try:
+        lines = subprocess.run(["figlet", "-f", font, "-w", "300", text], capture_output=True,
+                               text=True, check=True).stdout.rstrip("\n").split("\n")
+    except (OSError, subprocess.CalledProcessError):
+        return [text]
+    width = max(len(l) for l in lines)
+    a = [int(PRIMARY[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(SECONDARY[i:i + 2], 16) for i in (1, 3, 5)]
+    out = []
+    for l in lines:
+        seg = ""
+        for x, ch in enumerate(l.ljust(width)):
+            t = x / max(width - 1, 1)
+            col = "#%02x%02x%02x" % tuple(round(a[k] + (b[k] - a[k]) * t) for k in range(3))
+            seg += ("{#1;38;2;" + rgb(col) + "}" + ch) if ch != " " else " "
+        out.append(seg.rstrip())
+    return out
+
+
+SECTION_COLOR = {"packages": SECONDARY, "niri": PRIMARY, "audio": TERTIARY, "gpu": SECONDARY, "health": ERROR, "top": TERTIARY, "upkeep": PRIMARY, "setup": TERTIARY,
                  "system": PRIMARY, "desktop": TERTIARY, "hardware": SECONDARY,
                  "network": PRIMARY, "now": TERTIARY, "displays": TERTIARY,
                  "devices": SECONDARY, "storage": SECONDARY, "session": PRIMARY}
@@ -146,24 +207,26 @@ PRESETS = {
         ("desktop", ["wm", "shell", "term", "font", "editor", "theme", "icons", "cursor", "display"]),
         ("hardware", ["cpu+", "usage", "gpu+", "vulkan", "memory", "swap", "disks"]),
         ("network", ["ip"])]},
-    # 5 = full-screen page: three columns, the first with the logo on top
-    # (presets/5.jsonc + 5-2/5-3.jsonc); the popup clips each column to a
-    # third of the screen width
-    5: {"logo": "arch", "logo_top": True, "sections": [
-        ("system", ["os", "host", "chassis", "bios", "kernel", "init", "sched", "boot", "locale", "uptime", "booted"]),
-        ("session", ["time", "users", "procs", "load", "failed"])],
+    # 5 = full-screen page: a header (small logo beside a figlet banner,
+    # user@host and the palette dots) over three columns that the popup
+    # stretches to start and end on the same line
+    # (presets/5-0.jsonc header, 5.jsonc + 5-2/5-3.jsonc columns)
+    5: {"logo": None, "swatch": False, "header": True, "sections": [
+        ("system", ["os", "host", "bios", "kernel", "kmods", "init", "sched", "boot", "locale", "uptime", "booted"]),
+        ("session", ["time", "users", "procs", "load", "niriup", "timer", "failed"]),
+        ("upkeep", ["upgraded", "pkgs", "explicit", "foreign", "orphans", "pkgcache"]),
+        ("setup", ["dotfiles", "keymux", "wall"])],
         "panes": [
             {"swatch": False, "sections": [
                 ("desktop", ["wm", "lm", "shell", "term", "font", "editor", "theme", "icons", "cursor"]),
                 ("niri", ["niriwin", "niriws"]),
                 ("displays", ["monitor", "bright"]),
-                ("packages", ["pkgs", "explicit", "foreign", "orphans", "pkgcache"]),
                 ("devices", ["keyboard", "mouse", "camera"]),
                 ("audio", ["sound", "media"])]},
             {"swatch": False, "sections": [
-                ("hardware", ["cpu+", "cache", "usage", "ram", "memory", "swap", "tpm"]),
-                ("gpu", ["gpu+", "gpuuse", "vulkan", "opengl", "opencl"]),
-                ("storage", ["disks", "drives", "diskio"]),
+                ("hardware", ["cpu+", "usage", "ram", "memory", "swap", "zram"]),
+                ("gpu", ["gpu+", "gpuuse", "vulkan", "opengl+", "opencl"]),
+                ("storage", ["disks", "drives+", "diskio+"]),
                 ("network", ["ip", "dns", "netio"]),
                 ("top", ["topcpu1", "topcpu2", "topcpu3", "topmem1", "topmem2", "topmem3"])]}]},
 }
@@ -221,6 +284,21 @@ def config(p):
     }
 
 
+def header():
+    """Full-page header: arch_small logo beside the banner, user@host and
+    the palette dots under it."""
+    swatch = "  ".join(C(h) + "●" for h in
+                       (PRIMARY, "#b19ef9", TERTIARY, "#dda6fd", SECONDARY, "#ffc3ea", ERROR, DIM))
+    mods = [{"type": "custom", "format": l} for l in banner("$ fastfetch")]
+    mods += [{"type": "title", "format": B(SECONDARY) + "{user-name}" + "{#0;38;2;" + rgb(MUTED) + "}@"
+              + B(PRIMARY) + "{host-name}" + "{#0}   " + swatch}]
+    cfg = config({"logo": None, "swatch": False, "sections": []})
+    cfg["logo"] = {"type": "builtin", "source": "arch_small", "color": {"1": PRIMARY, "2": SECONDARY},
+                   "padding": {"top": 0, "left": 0, "right": 6}}
+    cfg["modules"] = mods
+    return cfg
+
+
 def write(path, spec, head):
     with open(path, "w") as f:
         f.write(head + json.dumps(config(spec), indent=2, ensure_ascii=False) + "\n")
@@ -234,6 +312,10 @@ for old in os.listdir(out):
 for n, p in PRESETS.items():
     head = "// GENERATED by gen-presets.py (preset %d) - edit that, then run it.\n" % n
     write(os.path.join(out, "%d.jsonc" % n), p, head)
+    if p.get("header"):
+        with open(os.path.join(out, "%d-0.jsonc" % n), "w") as f:
+            f.write("// GENERATED by gen-presets.py (preset %d, header) - edit that, then run it.\n" % n
+                    + json.dumps(header(), indent=2, ensure_ascii=False) + "\n")
     for i, pane in enumerate(p.get("panes", []), 2):
         write(os.path.join(out, "%d-%d.jsonc" % (n, i)), pane,
               "// GENERATED by gen-presets.py (preset %d, pane %d) - edit that, then run it.\n" % (n, i))

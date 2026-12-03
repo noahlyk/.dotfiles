@@ -5,24 +5,30 @@
 #   popup.sh --inner  runs inside the popup's kitty
 #
 # Keys inside the popup:
-#   1-5   preset: 1 mini, 2 normal, 3 more, 4 big, 5 full (real fullscreen)
-#   b     big (= 4)          f   full (= 5; f again goes back to 2)
-#   c     copy the current info as plain text (no logo)
+#   1-4   floating view: 1 mini, 2 normal (opens with this), 3 more, 4 big
+#   b     big (= 4)
+#   f     fullscreen on/off: the full page (preset 5: banner + three columns
+#         of everything); f again goes back to the view you were in
+#   5-9, 0  nothing (they don't close it either)
+#   c     copy what is shown as plain text (no logo)
 #   ?     show / hide this key list
 #   q, Esc, Enter, Ctrl-C, any other key: close.  Losing focus closes too.
 #
 # Everything lives in this folder:
 #   gen-presets.py      the presets (modules, logos, layout); run it after edits
-#   presets/N.jsonc     generated; preset 5 has extra panes presets/5-2..5-4.jsonc
+#   presets/N.jsonc     generated; the full page (5) also has 5-0 (banner header)
+#                       and 5-2, 5-3 (columns 2 and 3)
 #   config.jsonc        generated = preset 2 (plain `fastfetch` uses it)
 #
 # All presets render in parallel when the popup opens, so a switch only blanks
 # the window, refits size and position (normal sizes sit right of centre, a bit
 # below the middle; bigger ones drift to the centre), waits until kitty has
 # settled and draws once, centred. The font is never changed: every view uses
-# kitty's own size. Preset 5 goes fullscreen (on a blurred copy of the
-# wallpaper, since niri puts fullscreen windows on black) and lays its panes
-# out as columns, logo pane first; overlong lines are clipped with "…".
+# kitty's own size. Fullscreen (on a blurred copy of the wallpaper, since niri
+# puts fullscreen windows on black) shows the full page: the banner header
+# centred on top, three columns spread over the width and stretched down to
+# the bottom margin (blank lines spread between their sections), so they all
+# start and end on the same line; overlong lines are clipped with "…".
 #
 # Close-on-unfocus: a watcher follows `niri msg event-stream`; once the popup's
 # window (matched by kitty's pid) has had focus, the first focus change to
@@ -31,7 +37,8 @@
 # deleted, so nothing outlives the window.
 #
 # Testing hooks: POPUP_TRACE=/path/log (bash trace), POPUP_APP_ID=other-id,
-# POPUP_NO_WATCH=1 (don't close on focus loss).
+# POPUP_NO_WATCH=1 (don't close on focus loss), POPUP_NO_FULLSCREEN=1 (f makes
+# a screen-sized floating window instead, so an unfocused test copy shows it).
 set -u
 HERE=$(dirname "$(readlink -f "$0")")
 PRESETS=$HERE/presets
@@ -136,71 +143,93 @@ measure() { # wait for pane $1's render, then measure it once: visible line
         END { print f + 0, l + 0, m + 0, w + 0 }')
     rows[$k]=$(( last[$k] - first[$k] + 1 )); cols[$k]=$(( wid - off[$k] ))
 }
-ready() {   # measure preset $1; sets need_c/need_r = its content size in cells
+ready() {   # measure preset $1 (and its panes); sets need_c/need_r
     local k p=($1 ${panes[$1]:-})
     for k in "${p[@]}"; do measure "$k"; done
-    if [[ -z ${p[1]:-} ]]; then          # one pane
-        need_c=${cols[$1]}; need_r=${rows[$1]}
-    else                                 # columns side by side
-        need_c=$(( 4 * (${#p[@]} - 1) )); need_r=0
-        for k in "${p[@]}"; do
-            need_c=$(( need_c + cols[$k] )); (( rows[$k] > need_r )) && need_r=${rows[$k]}
-        done
-    fi
+    need_c=${cols[$1]}; need_r=${rows[$1]}
 }
 
 # ---- drawing -------------------------------------------------------------------
-HINT=$'\e[38;2;119;116;126m1-5 size \e[38;2;73;70;80m·\e[38;2;119;116;126m b big \e[38;2;73;70;80m·\e[38;2;119;116;126m f full \e[38;2;73;70;80m·\e[38;2;119;116;126m c copy \e[38;2;73;70;80m·\e[38;2;119;116;126m q close\e[m'
-HINT_W=46
+HINT=$'\e[38;2;119;116;126m1-4 size \e[38;2;73;70;80m·\e[38;2;119;116;126m b big \e[38;2;73;70;80m·\e[38;2;119;116;126m f fullscreen \e[38;2;73;70;80m·\e[38;2;119;116;126m c copy \e[38;2;73;70;80m·\e[38;2;119;116;126m q close\e[m'
+HINT_W=52
 note="" help=0 busy=1
 
-put() {     # put pane $1 with its visible top-left at row $2, col $3 (1-based);
-            # $4: clip lines to that many cells (ending in "…"), escape-aware
-    local k=$1 r=$2 c=$(( $3 - off[$1] )) max=${4:-0} line
+clip() {    # $1: max visible cells (0 = no limit); escape-aware, ends in "…"
+    if (( $1 > 0 )); then LC_ALL=C.UTF-8 gawk -v max="$1" '{
+        s = $0; out = ""; n = 0; cut = 0
+        while (s != "") {
+            if (match(s, /^\033\[[0-9;]*m/)) { if (!cut) out = out substr(s, 1, RLENGTH); s = substr(s, RLENGTH + 1); continue }
+            ch = substr(s, 1, 1); s = substr(s, 2)
+            if (cut) continue
+            if (n == max - 1) { rest = s; gsub(/\033\[[0-9;]*m/, "", rest); sub(/[ \t]+$/, "", rest)
+                                if (rest != "") { out = out "…"; cut = 1; continue } }
+            out = out ch; n++
+        }
+        print out "\033[m" }'
+    else cat; fi
+}
+
+put() {     # put pane $1 with its visible top-left at row $2, col $3 (1-based)
+            # $4: clip to that many cells; $5: stretch to that many rows by
+            # spreading blank lines over the gaps before its sections ("╭─")
+    local k=$1 r=$2 c=$(( $3 - off[$1] )) max=${4:-0} tall=${5:-0} line i=0 n gaps=0 extra
+    local -a ls
     (( c < 1 )) && c=1
-    while IFS= read -r line; do
-        printf '\e[%d;%dH%s' $(( r++ )) "$c" "$line"
-    done < <(sed -n "${first[$k]},${last[$k]}p" "$cache/$k" |
-        if (( max > 0 )); then LC_ALL=C.UTF-8 gawk -v max=$(( max + off[$k] )) '{
-            s = $0; out = ""; n = 0; cut = 0
-            while (s != "") {
-                if (match(s, /^\033\[[0-9;]*m/)) { if (!cut) out = out substr(s, 1, RLENGTH); s = substr(s, RLENGTH + 1); continue }
-                ch = substr(s, 1, 1); s = substr(s, 2)
-                if (cut) continue
-                if (n == max - 1) { rest = s; gsub(/\033\[[0-9;]*m/, "", rest); sub(/[ \t]+$/, "", rest)
-                                    if (rest != "") { out = out "…"; cut = 1; continue } }
-                out = out ch; n++
-            }
-            print out "\033[m" }'
-        else cat; fi)
+    mapfile -t ls < <(sed -n "${first[$k]},${last[$k]}p" "$cache/$k" | clip $(( max > 0 ? max + off[$k] : 0 )))
+    for ((n = 1; n < ${#ls[@]}; n++)); do [[ ${ls[n]} == *╭─* ]] && (( gaps++ )); done
+    extra=$(( tall > ${#ls[@]} ? tall - ${#ls[@]} : 0 ))
+    for line in "${ls[@]}"; do
+        if (( i > 0 && gaps > 0 )) && [[ $line == *╭─* ]]; then
+            r=$(( r + extra / gaps )); extra=$(( extra - extra / gaps )); (( gaps-- ))
+        fi
+        printf '\e[%d;%dH%s' $(( r++ )) "$c" "$line"; (( i++ ))
+    done
+}
+
+page() {    # full-screen page: header ($1-0) centred on top, the other panes
+            # as columns spread over the width and stretched to the bottom
+    local tl=$1 tc=$2 my=$(( $1 / 25 + 1 )) mx=$(( $2 / 40 + 2 )) h=5-0 k sum=0 n=0 gap cap=0 x top
+    local -a colk=(5)
+    for k in ${panes[5]}; do [[ $k != "$h" ]] && colk+=("$k"); done
+    local need=$(( ${rows[$h]:-0} + 2 ))
+    for k in "${colk[@]}"; do sum=$(( sum + cols[$k] )); (( rows[$k] + ${rows[$h]:-0} + 2 > need )) && need=$(( rows[$k] + ${rows[$h]:-0} + 2 )); done
+    # vertical margin: the comfortable one if everything fits, else less
+    (( (tl - need) / 2 < my )) && my=$(( (tl - need) / 2 )); (( my < 1 )) && my=1
+    n=${#colk[@]}
+    gap=$(( (tc - 2 * mx - sum) / (n - 1) ))
+    if (( gap < 3 )); then                # too wide: equal clipped columns
+        gap=3; cap=$(( (tc - 2 * mx - gap * (n - 1)) / n ))
+    fi
+    top=$my
+    if [[ -n ${rows[$h]:-} ]]; then
+        put "$h" "$top" $(( (tc - cols[$h]) / 2 + 1 ))
+        top=$(( top + rows[$h] + 2 ))
+    fi
+    x=$mx
+    for k in "${colk[@]}"; do
+        put "$k" "$top" "$x" "$cap" $(( tl - my - top + 1 ))
+        x=$(( x + (cap > 0 ? cap : cols[$k]) + gap ))
+    done
 }
 
 draw() {    # absolute cursor moves, no newlines, no auto-wrap: nothing can
             # scroll or wrap even if the grid is a cell short
-    local tc tl top left block hint=$HINT hw=$HINT_W p=($cur ${panes[$cur]:-})
+    local tc tl top left block hint=$HINT hw=$HINT_W hr
     read -r tl tc < <(stty size)
     drawn="$tl $tc"
     [[ -n $note ]] && { hint=$note; hw=19; }
     {
         printf '\e[?25l\e[?7l\e[H\e[2J'
-        if [[ -z ${p[1]:-} ]]; then      # one pane, centred
+        if (( fs )); then
+            page "$tl" "$tc"; hr=$tl
+        else                              # one pane, centred
             block=${rows[$cur]}; (( help )) || [[ -n $note ]] && block=$(( block + 2 ))
             top=$(( (tl - block) / 2 + 1 )); (( top < 1 )) && top=1
             left=$(( (tc - cols[$cur]) / 2 + 1 )); (( left < 1 )) && left=1
             put "$cur" "$top" "$left"
-        else                             # columns: equal share of the width
-                                         # (long lines clipped), block centred
-            local k gap=3 x mx=3 cap
-            cap=$(( (tc - 2 * mx - gap * (${#p[@]} - 1)) / ${#p[@]} ))
-            top=$(( (tl - need_r) / 2 + 1 )); (( top < 1 )) && top=1
-            x=$mx
-            for k in "${p[@]}"; do
-                put "$k" "$top" "$x" "$cap"; x=$(( x + cap + gap ))
-            done
-            block=$need_r
+            hr=$(( top + block - 1 ))
         fi
         if (( help )) || [[ -n $note ]]; then
-            local hr=$(( top + block - 1 )); [[ -n ${p[1]:-} ]] && hr=$tl
             printf '\e[%d;%dH%s' "$hr" $(( (tc - hw) / 2 > 0 ? (tc - hw) / 2 + 1 : 1 )) "$hint"
         fi
     } >/dev/tty
@@ -243,11 +272,18 @@ apply() {   # size and place the window for preset $cur (screen blank). The
     done
     [[ -z $cw ]] && cell            # the cell size never changes, measure once
     read -r W H < <(niri msg --json focused-output | jq -r '"\(.logical.width) \(.logical.height)"')
-    if (( n == 5 )); then           # real fullscreen
+    if (( full )); then             # real fullscreen, showing the full page
         [[ -z $bg && -s $cache/bg ]] && bg=$(<"$cache/bg")
         if [[ -n $bg ]] && (( ! fs )); then
             kitty @ --to "$KITTY_LISTEN_ON" set-background-image --layout scaled "$bg" >/dev/null 2>&1
             kitty @ --to "$KITTY_LISTEN_ON" set-background-opacity 1 >/dev/null 2>&1
+        fi
+        if [[ -n ${POPUP_NO_FULLSCREEN:-} ]]; then  # testing: a screen-sized float instead
+            niri msg action set-window-width --id "$self_id" 100%
+            niri msg action set-window-height --id "$self_id" 100%
+            niri msg action move-floating-window --id "$self_id" -x 0 -y 0
+            fs=1; settle "!x"; sleep 0.3
+            return
         fi
         (( fs )) || { niri msg action fullscreen-window --id "$self_id"; fs=1; }
         settle "${W}x${H}" "$(( H / ch )) $(( W / cw ))"
@@ -256,7 +292,8 @@ apply() {   # size and place the window for preset $cur (screen blank). The
     w=$(( (need_c + 6) * cw )); h=$(( (need_r + 4) * ch ))
     (( w > W - 48 )) && w=$(( (W - 48) / cw * cw )); (( h > H - 96 )) && h=$(( (H - 96) / ch * ch ))
     if (( fs )); then
-        niri msg action fullscreen-window --id "$self_id"; fs=0
+        [[ -n ${POPUP_NO_FULLSCREEN:-} ]] || niri msg action fullscreen-window --id "$self_id"
+        fs=0
         if [[ -n $bg ]]; then
             kitty @ --to "$KITTY_LISTEN_ON" set-background-image none >/dev/null 2>&1
             kitty @ --to "$KITTY_LISTEN_ON" set-background-opacity "$opacity" >/dev/null 2>&1
@@ -274,9 +311,20 @@ apply() {   # size and place the window for preset $cur (screen blank). The
     settle "${w}x${h}" "$(( h / ch )) $(( w / cw ))"
 }
 
-switch() {  # blank -> refit -> draw once, so nothing reflows on screen
-    cur=$1; note="" help=0 busy=1
+switch() {  # $1: floating view 1-4 (leaves fullscreen). blank -> refit ->
+            # draw once, so nothing reflows on screen
+    cur=$1; full=0; note="" help=0 busy=1
     ready "$cur"
+    blank
+    apply
+    busy=0
+    draw
+}
+
+togglefull() {  # f: fullscreen on/off over the current view; the page shown
+                # in fullscreen is preset 5 (header + three columns)
+    full=$(( !full )); note="" help=0 busy=1
+    if (( full )); then ready 5; else ready "$cur"; fi
     blank
     apply
     busy=0
@@ -288,7 +336,7 @@ trap 'winched=1; (( busy )) || draw' WINCH
 # ---- run -----------------------------------------------------------------------
 # Opening: kitty already has preset 2's size (from the niri window rule), so
 # draw at once, then fit (normally a no-op) and redraw only if it moved.
-cur=2
+cur=2 full=0
 ready 2
 busy=0
 draw
@@ -305,11 +353,14 @@ while :; do
     IFS= read -rsn1 key || { (( $? > 128 )) && continue; exit 0; }
     [[ -z $key ]] && (( winched )) && continue
     case $key in
-        [1-5]) [[ $key != "$cur" ]] && switch "$key" ;;
-        b|B)   [[ $cur != 4 ]] && switch 4 ;;
-        f|F)   if [[ $cur == 5 ]]; then switch 2; else switch 5; fi ;;
+        [1-4]) [[ $key != "$cur" ]] || (( full )) && switch "$key" ;;
+        b|B)   [[ $cur != 4 ]] || (( full )) && switch 4 ;;
+        f|F)   togglefull ;;
+        [5-90]) ;;                              # unbound, but don't close
         \?)    help=$(( !help )); draw ;;
-        c|C)   for k in $cur ${panes[$cur]:-}; do
+        c|C)   if (( full )); then ks="5 ${panes[5]}"; else ks=$cur; fi
+               for k in $ks; do
+                   [[ $k == 5-0 ]] && continue      # the banner
                    zsh -fc "fastfetch -c '$PRESETS/$k.jsonc' -l none --pipe true; :"
                done | sed 's/\x1b\[[0-9;]*m//g' | wl-copy
                note=$'\e[38;2;251;175;227mcopied to clipboard\e[m'; draw; note="" ;;

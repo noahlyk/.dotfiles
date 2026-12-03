@@ -2,18 +2,7 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {
-    "type": "builtin",
-    "source": "arch",
-    "color": {
-      "1": "#ccbeff",
-      "2": "#fbafe3"
-    },
-    "padding": {
-      "top": 0,
-      "left": 8,
-      "right": 0
-    },
-    "position": "top"
+    "type": "none"
   },
   "display": {
     "separator": "  ",
@@ -59,11 +48,6 @@
   },
   "modules": [
     {
-      "type": "title",
-      "format": "{#1;38;2;251;175;227}{user-name}{#0;38;2;119;116;126}@{#1;38;2;204;190;255}{host-name}"
-    },
-    "break",
-    {
       "type": "custom",
       "format": "{#38;2;73;70;80}╭─{#1;38;2;204;190;255} system {#0;38;2;73;70;80}───────────────────────"
     },
@@ -78,11 +62,6 @@
       "key": "{#38;2;73;70;80}│{#38;2;204;190;255}   host    "
     },
     {
-      "type": "chassis",
-      "format": "{type}",
-      "key": "{#38;2;73;70;80}│{#38;2;204;190;255}   chassis "
-    },
-    {
       "type": "bios",
       "format": "{version} {#38;2;174;169;181}{type}",
       "key": "{#38;2;73;70;80}│{#38;2;204;190;255}   bios    "
@@ -91,6 +70,12 @@
       "type": "kernel",
       "format": "{release}",
       "key": "{#38;2;73;70;80}│{#38;2;204;190;255}   kernel  "
+    },
+    {
+      "type": "command",
+      "format": "{result}",
+      "text": "printf '%s ' $(wc -l < /proc/modules); printf '\\033[38;2;174;169;181mloaded'",
+      "key": "{#38;2;73;70;80}│{#38;2;204;190;255}   modules "
     },
     {
       "type": "initsystem",
@@ -151,6 +136,18 @@
     {
       "type": "command",
       "format": "{result}",
+      "text": "ps -o etime= -p $(pgrep -o -x niri) | tr -d ' '",
+      "key": "{#38;2;73;70;80}│{#38;2;204;190;255}   niri up "
+    },
+    {
+      "type": "command",
+      "format": "{result}",
+      "text": "systemctl list-timers -o json 2>/dev/null | jq -r --argjson now $(date +%s%6N) '[.[] | select(.next > $now + 60000000)] | sort_by(.next) | .[0] | \"\\(.unit | sub(\"[.]timer$\"; \"\")) \\((.next - $now) / 60000000 | floor)\"' | { read -r u m; printf '%s \\033[38;2;174;169;181min %s min' \"$u\" \"$m\"; }",
+      "key": "{#38;2;73;70;80}│{#38;2;204;190;255}   timer   "
+    },
+    {
+      "type": "command",
+      "format": "{result}",
       "text": "n=$(systemctl --failed --no-legend | wc -l); u=$(systemctl --user --failed --no-legend | wc -l); printf '%s system  %s user units' $n $u",
       "key": "{#38;2;73;70;80}│{#38;2;204;190;255}   failed  "
     },
@@ -158,10 +155,74 @@
       "type": "custom",
       "format": "{#38;2;73;70;80}╰─"
     },
-    "break",
     {
       "type": "custom",
-      "format": "{#38;2;204;190;255}●  {#38;2;177;158;249}●  {#38;2;230;184;255}●  {#38;2;221;166;253}●  {#38;2;251;175;227}●  {#38;2;255;195;234}●  {#38;2;249;115;134}●  {#38;2;174;169;181}●"
+      "format": "{#38;2;73;70;80}╭─{#1;38;2;204;190;255} upkeep {#0;38;2;73;70;80}───────────────────────"
+    },
+    {
+      "type": "command",
+      "format": "{result}",
+      "text": "d=$(tac /var/log/pacman.log 2>/dev/null | grep -m1 'starting full system upgrade' | cut -c2-11); [ -n \"$d\" ] && printf '%s \\033[38;2;174;169;181m%s' \"$d\" \"$(n=$(( ($(date +%s) - $(date -d \"$d\" +%s)) / 86400 )); [ $n = 0 ] && echo today || echo $n days ago)\"",
+      "key": "{#38;2;73;70;80}│{#38;2;204;190;255}   upgraded"
+    },
+    {
+      "type": "packages",
+      "format": "{pacman} {#38;2;174;169;181}pacman · {#38;2;233;227;239}{flatpak-all} {#38;2;174;169;181}flatpak",
+      "key": "{#38;2;73;70;80}│{#38;2;204;190;255}   pkgs    "
+    },
+    {
+      "type": "command",
+      "format": "{result}",
+      "text": "pacman -Qeq | wc -l",
+      "key": "{#38;2;73;70;80}│{#38;2;204;190;255}   explicit"
+    },
+    {
+      "type": "command",
+      "format": "{result}",
+      "text": "pacman -Qmq | wc -l",
+      "key": "{#38;2;73;70;80}│{#38;2;204;190;255}   aur     "
+    },
+    {
+      "type": "command",
+      "format": "{result}",
+      "text": "pacman -Qdtq | wc -l",
+      "key": "{#38;2;73;70;80}│{#38;2;204;190;255}   orphans "
+    },
+    {
+      "type": "command",
+      "format": "{result}",
+      "text": "du -sh /var/cache/pacman/pkg 2>/dev/null | cut -f1",
+      "key": "{#38;2;73;70;80}│{#38;2;204;190;255}   cached  "
+    },
+    {
+      "type": "custom",
+      "format": "{#38;2;73;70;80}╰─"
+    },
+    {
+      "type": "custom",
+      "format": "{#38;2;73;70;80}╭─{#1;38;2;230;184;255} setup {#0;38;2;73;70;80}────────────────────────"
+    },
+    {
+      "type": "command",
+      "format": "{result}",
+      "text": "printf '%s changed  %s unpushed' $(git -C ~/.dotfiles status --porcelain 2>/dev/null | wc -l) $(git -C ~/.dotfiles rev-list --count @{u}..HEAD 2>/dev/null || echo ?)",
+      "key": "{#38;2;73;70;80}│{#38;2;230;184;255}   dotfiles"
+    },
+    {
+      "type": "command",
+      "format": "{result}",
+      "text": "if pgrep -x keymux >/dev/null; then printf 'running \\033[38;2;174;169;181m%s' \"$(keymux --version 2>/dev/null | cut -d' ' -f2)\"; else printf 'not running'; fi",
+      "key": "{#38;2;73;70;80}│{#38;2;230;184;255}   keymux  "
+    },
+    {
+      "type": "command",
+      "format": "{result}",
+      "text": "printf '%s \\033[38;2;174;169;181m%s' \"$(basename \"$(jq -r .wallpaperPath ~/.local/state/DankMaterialShell/session.json)\")\" \"$(jq -r .matugenScheme ~/.config/DankMaterialShell/settings.json)\"",
+      "key": "{#38;2;73;70;80}│{#38;2;230;184;255}   wall    "
+    },
+    {
+      "type": "custom",
+      "format": "{#38;2;73;70;80}╰─"
     }
   ]
 }

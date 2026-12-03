@@ -139,43 +139,6 @@
     },
     {
       "type": "custom",
-      "format": "{#38;2;73;70;80}╭─{#1;38;2;251;175;227} packages {#0;38;2;73;70;80}─────────────────────"
-    },
-    {
-      "type": "packages",
-      "format": "{pacman} {#38;2;174;169;181}pacman · {#38;2;233;227;239}{flatpak-all} {#38;2;174;169;181}flatpak",
-      "key": "{#38;2;73;70;80}│{#38;2;251;175;227}   pkgs    "
-    },
-    {
-      "type": "command",
-      "format": "{result}",
-      "text": "pacman -Qeq | wc -l",
-      "key": "{#38;2;73;70;80}│{#38;2;251;175;227}   explicit"
-    },
-    {
-      "type": "command",
-      "format": "{result}",
-      "text": "pacman -Qmq | wc -l",
-      "key": "{#38;2;73;70;80}│{#38;2;251;175;227}   aur     "
-    },
-    {
-      "type": "command",
-      "format": "{result}",
-      "text": "pacman -Qdtq | wc -l",
-      "key": "{#38;2;73;70;80}│{#38;2;251;175;227}   orphans "
-    },
-    {
-      "type": "command",
-      "format": "{result}",
-      "text": "du -sh /var/cache/pacman/pkg 2>/dev/null | cut -f1",
-      "key": "{#38;2;73;70;80}│{#38;2;251;175;227}   cached  "
-    },
-    {
-      "type": "custom",
-      "format": "{#38;2;73;70;80}╰─"
-    },
-    {
-      "type": "custom",
       "format": "{#38;2;73;70;80}╭─{#1;38;2;251;175;227} devices {#0;38;2;73;70;80}──────────────────────"
     },
     {
