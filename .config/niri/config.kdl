@@ -433,6 +433,9 @@ include "dms/layout.kdl"
 include "dms/input.kdl"
 include "dms/alttab.kdl"
 include "dms/wpblur.kdl"
+// Neon focused-border gradient, written by DMS via the matugen user template
+// ~/.config/matugen/templates/niri-neon-border.kdl
+include "neon-border.kdl"
 
 // Must be the last include — see custom-overrides.kdl for why.
 include "custom-overrides.kdl"

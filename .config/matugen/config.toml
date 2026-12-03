@@ -1,0 +1,7 @@
+# User matugen templates. DMS runs these on every theme regeneration
+# (Settings > Theme: "run user matugen templates", on by default).
+[config]
+
+[templates.niri-neon-border]
+input_path = "~/.config/matugen/templates/niri-neon-border.kdl"
+output_path = "~/.config/niri/neon-border.kdl"
