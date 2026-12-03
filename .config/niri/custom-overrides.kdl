@@ -7,6 +7,8 @@
 
 binds {
     Ctrl+Alt+Delete { quit; }
+    // system info popup; everything else lives in ~/.config/fastfetch (popup.sh)
+    Mod+I hotkey-overlay-title="System Info (fastfetch)" { spawn-sh "$HOME/.config/fastfetch/popup.sh"; }
 }
 
 input {
@@ -103,6 +105,17 @@ window-rule {
         // so this is what tells an unfocused floating window apart
         inactive-color "#000000b0"
     }
+}
+
+// Mod+I system info popup (~/.config/fastfetch/popup.sh): open floating and
+// focused at about its first size/spot, so it never flashes into the tiling.
+window-rule {
+    match app-id="^fetch-popup$"
+    open-floating true
+    open-focused true
+    default-column-width { fixed 891; }
+    default-window-height { fixed 546; }
+    default-floating-position x=56 y=150 relative-to="bottom-right"
 }
 
 // Blur shows what's actually behind a window (other windows), not just the
