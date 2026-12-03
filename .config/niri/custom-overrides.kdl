@@ -76,11 +76,22 @@ window-rule {
     border { width 1; }
     shadow {
         on
-        softness 30
-        spread 4
-        offset x=0 y=8
-        color "#000000b0"
-        inactive-color "#00000060"
+        softness 40
+        spread 8
+        offset x=0 y=10
+        color "#000000c0"
+        // strong even when unfocused: tiled unfocused windows have no shadow,
+        // so this is what tells an unfocused floating window apart
+        inactive-color "#000000b0"
+    }
+}
+
+// Blur shows what's actually behind a window (other windows), not just the
+// wallpaper. niri's default for app-requested blur (kitty background_blur)
+// is xray, which only blurs the desktop. Costs a bit more GPU.
+window-rule {
+    background-effect {
+        xray false
     }
 }
 
