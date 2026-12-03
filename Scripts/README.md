@@ -10,7 +10,7 @@ Tools that insist on their own config dirs get a symlink back here instead of a 
 | `games/` | `gamelaunch`, Sober launch + FPS patch | `~/.local/bin/gamelaunch` |
 | `audio/` | mic modes, TTS, mp4 -> mp3 | DMS plugin settings |
 | `video/` | trim/split, OBS, screenshots | |
-| `system/` | packaging, ssh, fastfetch, wallpaper, misc | zsh aliases |
+| `system/` | packaging, ssh, wallpaper, misc | zsh aliases |
 | `git/` | `git-linearize` | `git linearize` alias |
 | `notes/`, `research_notes/` | write-ups, not executables | |
 
