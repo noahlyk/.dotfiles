@@ -1,0 +1,68 @@
+/* Firefox chrome themed from the wallpaper (DMS/matugen palette).
+ * DMS regenerates ~/.config/DankMaterialShell/firefox.css on every wallpaper or
+ * theme change; this file only maps those colors onto Firefox's own theme
+ * variables, so Firefox follows the wallpaper after a restart.
+ * Linked into the profile: <profile>/chrome/userChrome.css -> this file.
+ * Needs toolkit.legacyUserProfileCustomizations.stylesheets = true (user.js).
+ * Undo: delete the symlink (or the pref) and restart Firefox. */
+@import url("file:///home/fib/.config/DankMaterialShell/firefox.css");
+
+:root {
+  --dk-bg:      var(--md-sys-color-surface, #0f0e12);
+  --dk-bar:     var(--md-sys-color-surface-container, #1a191f);
+  --dk-field:   var(--md-sys-color-surface-container-high, #201e26);
+  --dk-raised:  var(--md-sys-color-surface-container-highest, #27242d);
+  --dk-text:    var(--md-sys-color-on-surface, #e9e3ef);
+  --dk-dim:     var(--md-sys-color-on-surface-variant, #aea9b5);
+  --dk-accent:  var(--md-sys-color-primary, #ccbeff);
+  --dk-line:    var(--md-sys-color-outline-variant, #494650);
+
+  /* tab strip + toolbars */
+  --lwt-accent-color: var(--dk-bg) !important;
+  --lwt-accent-color-inactive: var(--dk-bg) !important;
+  --lwt-text-color: var(--dk-text) !important;
+  --toolbar-bgcolor: var(--dk-bar) !important;
+  --toolbar-color: var(--dk-text) !important;
+  --toolbarbutton-icon-fill: var(--dk-text) !important;
+  --toolbarbutton-hover-background: color-mix(in srgb, var(--dk-text) 8%, transparent) !important;
+  --toolbarbutton-active-background: color-mix(in srgb, var(--dk-text) 14%, transparent) !important;
+  --tab-selected-bgcolor: var(--dk-raised) !important;
+  --tab-selected-textcolor: var(--dk-text) !important;
+  --tab-hover-background-color: color-mix(in srgb, var(--dk-text) 6%, transparent) !important;
+  --chrome-content-separator-color: transparent !important;
+  --tabpanel-background-color: var(--dk-bg) !important;
+
+  /* url bar */
+  --toolbar-field-background-color: var(--dk-field) !important;
+  --toolbar-field-color: var(--dk-text) !important;
+  --toolbar-field-border-color: transparent !important;
+  --toolbar-field-focus-background-color: var(--dk-raised) !important;
+  --toolbar-field-focus-color: var(--dk-text) !important;
+  --toolbar-field-focus-border-color: var(--dk-accent) !important;
+  --urlbar-box-bgcolor: var(--dk-raised) !important;
+  --urlbarView-highlight-background: color-mix(in srgb, var(--dk-accent) 22%, transparent) !important;
+  --urlbarView-highlight-color: var(--dk-text) !important;
+  --focus-outline-color: var(--dk-accent) !important;
+
+  /* menus, popups, sidebar */
+  --arrowpanel-background: var(--dk-bar) !important;
+  --arrowpanel-color: var(--dk-text) !important;
+  --arrowpanel-border-color: var(--dk-line) !important;
+  --panel-separator-color: var(--dk-line) !important;
+  --sidebar-background-color: var(--dk-bar) !important;
+  --sidebar-text-color: var(--dk-text) !important;
+}
+
+#navigator-toolbox { border-bottom: none !important; }
+#TabsToolbar, #titlebar { background-color: var(--dk-bg) !important; }
+#nav-bar, #PersonalToolbar { background-color: var(--dk-bar) !important; }
+
+/* selected tab: raised surface + a thin accent line along the bottom */
+.tab-background:is([selected], [multiselected]) {
+  background: var(--dk-raised) !important;
+  box-shadow: inset 0 -2px 0 var(--dk-accent) !important;
+  outline: none !important;
+}
+.tabbrowser-tab:not([selected]) .tab-label { color: var(--dk-dim) !important; }
+
+#urlbar-background { border-radius: 10px !important; }
