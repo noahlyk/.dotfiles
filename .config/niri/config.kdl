@@ -306,8 +306,6 @@ binds {
 
     Mod+Page_Down hotkey-overlay-title="Next Workspace" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-cycle.sh next focus"; }
     Mod+Page_Up hotkey-overlay-title="Previous Workspace" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-cycle.sh prev focus"; }
-    Mod+U hotkey-overlay-title="Next Workspace" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-cycle.sh next focus"; }
-    Mod+I hotkey-overlay-title="Previous Workspace" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-cycle.sh prev focus"; }
     Mod+Shift+Ctrl+U hotkey-overlay-title="Move Column to Next Workspace" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-cycle.sh next move"; }
     Mod+Shift+Ctrl+I hotkey-overlay-title="Move Column to Previous Workspace" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-cycle.sh prev move"; }
 
