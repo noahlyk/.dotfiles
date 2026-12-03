@@ -68,6 +68,25 @@ cursor {
     hide-after-inactive-ms 3000
 }
 
+// ---- Look: depth without motion ---------------------------------------------
+// gaps: DMS writes 4 (dms/layout.kdl); 8 gives the rounded corners, the neon
+// border and the shadows room to read instead of windows butting together.
+// This override means the DMS gaps slider no longer has an effect.
+// Shadow: focused window gets a soft, slightly dropped shadow (depth); unfocused
+// tiled windows get a faint one so they don't look flat. Static, no animation;
+// shadows are one cheap shader pass per window.
+layout {
+    gaps 8
+    shadow {
+        on
+        softness 30
+        spread 2
+        offset x=0 y=6
+        color "#000000a0"
+        inactive-color "#00000050"
+    }
+}
+
 // Floating windows look "lifted": thinner border + big soft drop shadow
 // (tiled windows have a tight shadow that's invisible when unfocused).
 // Tune: shadow softness/offset for more or less lift, border width for weight.

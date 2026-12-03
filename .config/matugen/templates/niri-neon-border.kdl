@@ -2,10 +2,17 @@
 // ~/.config/matugen/templates/niri-neon-border.kdl). Regenerates on every
 // wallpaper/theme change. Edit the template, not this file.
 // Focused window: secondary -> lighter tertiary gradient, both warmed 30% toward
-// orange (blend) and held at 80% saturation. Tune those three numbers. Unfocused color
-// and widths live in config.kdl / custom-overrides.kdl.
+// orange (blend) and held at 80% saturation. Tune those three numbers.
+// Unfocused border: outline_variant at 75% (a quiet wallpaper-tinted edge instead
+// of plain black). Insert hint and urgent follow the palette too. Widths, gaps and
+// shadows live in custom-overrides.kdl.
 layout {
     border {
         active-gradient from="{{ colors.secondary.dark.hex | blend: {{ "#ff8040" | to_color }}, 0.3 | set_saturation: 80.0 | set_lightness: 68.0 }}" to="{{ colors.tertiary.dark.hex | blend: {{ "#ff8040" | to_color }}, 0.3 | set_saturation: 80.0 | set_lightness: 84.0 }}" angle=135 relative-to="workspace-view" in="oklch shorter hue"
+        inactive-color "{{ colors.outline_variant.dark.hex }}c0"
+        urgent-color "{{ colors.error.dark.hex }}"
+    }
+    insert-hint {
+        color "{{ colors.secondary.dark.hex }}80"
     }
 }
