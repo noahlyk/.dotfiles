@@ -103,7 +103,6 @@ while [[ $# -gt 0 ]]; do
           # SOBER_FPS_CAP=N --refresh-rate=N. Roblox itself hard-caps near 240.
           # NOTE: the mouse must poll at 1kHz or less (8kHz floods nested
           # gamescope with motion events and makes it lag on mouse movement).
-          export SOBER_FPS_CAP="${SOBER_FPS_CAP:-9999}"
           # niri applies flat accel-speed 0.6 (~1.6x) to the desktop pointer but
           # gamescope's grabbed pointer gets raw motion, so menus felt slower.
           # Match it; tweak per launch with --sens=N or SCOPE_SENS=N.
@@ -260,6 +259,7 @@ if [[ ${#GAME_ARGS[@]} -eq 0 && -z "$FLATPAK_APP_ID" ]]; then
   echo "  --hud[=mode]         Enable MangoHud (default/full/minimal)" >&2
   echo "  --crosshair          Enable custom crosshair overlay (flatpak: overlay window; tune with CROSSHAIR_ARGS=\"--size 14 --color 00ff88\")" >&2
   echo "  --no-crosshair       Disable the crosshair (on by default for sober)" >&2
+  echo "  (sober graphics/render distance/fps cap: ~/.config/sober-tweaks.conf; sober-tweaks --status)" >&2
   echo "  --no-immediate-flips Disable immediate flips (on by default)" >&2
   echo "  --no-rt              Disable realtime scheduling (on by default)" >&2
   echo "  --vkpost             Enable vkpost (sharpening)" >&2
@@ -501,10 +501,13 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
   exit 0
 fi
 
+# Real launch only (not --dry): Roblox rewrites its settings on exit, so
+# re-apply ~/.config/sober-tweaks.conf (writes only what differs).
 GL_STATE="${XDG_STATE_HOME:-$HOME/.local/state}/gamelaunch"
 mkdir -p "$GL_STATE" 2>/dev/null || true
-# Real launch only (not --dry): Roblox rewrites FramerateCap on exit.
-[[ "$SOBER_FPS_PATCH" -eq 1 ]] && "$HOME/Scripts/games/sober-fps-patch" 2>/dev/null || true
+if [[ "$SOBER_FPS_PATCH" -eq 1 ]]; then
+  { date '+%F %T'; "$HOME/Scripts/games/sober-tweaks"; } >"$GL_STATE/sober-tweaks.log" 2>&1 || true
+fi
 
 # Crosshair overlay: detached, follows the app's focus, exits when the app
 # closes (or never opens). Always replace a leftover one: an old overlay from
