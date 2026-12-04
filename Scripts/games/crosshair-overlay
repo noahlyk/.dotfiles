@@ -10,7 +10,7 @@ which is why it works with Sober where the krosshair layer crashes.
 
   crosshair-overlay --app org.vinegarhq.Sober [--builtin] [--image mask.png]
                     [--size 12] [--gap 4] [--thickness 2] [--color RRGGBB[AA]]
-                    [--dot] [--timeout 120]
+                    [--dot] [--timeout 300]
 
 Shape (default): ~/.config/crosshair-maker/projects/
   current.png          coloured/static part, drawn exactly as made (1:1, centred)
@@ -258,6 +258,11 @@ class Overlay(Gtk.Window):
             surf.set_input_region(cairo.Region())
 
 
+def log(msg):
+    import time
+    print(time.strftime("%F %T"), "crosshair-overlay:", msg, file=sys.stderr, flush=True)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--app", required=True, help="niri app-id to show over")
@@ -268,12 +273,13 @@ def main():
     p.add_argument("--thickness", type=float, default=2)
     p.add_argument("--color", default=None, help="dynamic-mask/builtin colour (default: white / red)")
     p.add_argument("--dot", action="store_true")
-    p.add_argument("--timeout", type=int, default=120,
+    p.add_argument("--timeout", type=int, default=300,
                    help="exit if the app never opens within this many seconds")
     a = p.parse_args()
     a.color_rgba = None  # set after layers are known (default colour depends on them)
 
-    app = Gtk.Application(application_id="local.crosshair-overlay")
+    app = Gtk.Application(application_id="local.crosshair-overlay",
+                          flags=Gio.ApplicationFlags.NON_UNIQUE)
     state = State(a.app)
 
     def default_colour(layers):
@@ -294,9 +300,18 @@ def main():
                 win.area.queue_draw()
             win.watcher = Watcher(PROJECTS, reload)
 
+        def confirm_finished():
+            # The app's window can close and reopen during startup (gamescope
+            # recreating its window, Sober's launcher); only quit if it stays gone.
+            if state.finished:
+                log("app window gone for 5s, exiting")
+                application.quit()
+            return False
+
         def apply():
             if state.finished:
-                application.quit()
+                GLib.timeout_add_seconds(5, confirm_finished)
+                win.set_visible(False)
                 return False
             if state.visible:
                 win.present()
@@ -313,16 +328,19 @@ def main():
                 except (ValueError, KeyError):
                     continue
                 GLib.idle_add(apply)
+            log("niri event stream ended, exiting")
             GLib.idle_add(application.quit)  # niri went away
 
         threading.Thread(target=reader, daemon=True).start()
 
         def timeout():
             if not state.seen:
+                log(f"no {a.app} window within {a.timeout}s, exiting")
                 application.quit()
             return False
         GLib.timeout_add_seconds(a.timeout, timeout)
 
+    log(f"started for app-id {a.app}")
     app.connect("activate", activate)
     sys.exit(app.run([]))
 

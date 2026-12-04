@@ -501,14 +501,20 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
   exit 0
 fi
 
+GL_STATE="${XDG_STATE_HOME:-$HOME/.local/state}/gamelaunch"
+mkdir -p "$GL_STATE" 2>/dev/null || true
 # Real launch only (not --dry): Roblox rewrites FramerateCap on exit.
 [[ "$SOBER_FPS_PATCH" -eq 1 ]] && "$HOME/Scripts/games/sober-fps-patch" 2>/dev/null || true
 
 # Crosshair overlay: detached, follows the app's focus, exits when the app
-# closes (or never opens). Skip if one is already running for this app.
-if [[ "$CROSSHAIR_OVERLAY" -eq 1 ]] && ! pgrep -f "crosshair-overlay --app $CROSSHAIR_APP" >/dev/null; then
+# closes (or never opens). Always replace a leftover one: an old overlay from
+# the previous session would otherwise block this one (single GTK app-id) and
+# then quit once the old game window is gone, leaving no crosshair.
+if [[ "$CROSSHAIR_OVERLAY" -eq 1 ]]; then
+  pkill -f '^/usr/bin/python3 .*crosshair-overlay' 2>/dev/null || true
   # shellcheck disable=SC2086
-  setsid -f "$HOME/Scripts/games/crosshair-overlay" --app "$CROSSHAIR_APP" ${CROSSHAIR_ARGS:-} >/dev/null 2>&1 || true
+  setsid -f "$HOME/Scripts/games/crosshair-overlay" --app "$CROSSHAIR_APP" ${CROSSHAIR_ARGS:-} \
+    >"$GL_STATE/crosshair-overlay.log" 2>&1 || true
 fi
 
 # Pin IRQs to CPU 0, game to CPUs 1-11
