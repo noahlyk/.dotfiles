@@ -103,10 +103,10 @@ while [[ $# -gt 0 ]]; do
           # SOBER_FPS_CAP=N --refresh-rate=N. Roblox itself hard-caps near 240.
           # NOTE: the mouse must poll at 1kHz or less (8kHz floods nested
           # gamescope with motion events and makes it lag on mouse movement).
-          # niri applies flat accel-speed 0.6 (~1.6x) to the desktop pointer but
-          # gamescope's grabbed pointer gets raw motion, so menus felt slower.
-          # Match it; tweak per launch with --sens=N or SCOPE_SENS=N.
-          SCOPE_SENS="${SCOPE_SENS:-1.6}"
+          # No gamescope sensitivity multiplier: raw 1:1 mouse (niri's desktop
+          # accel doesn't apply to gamescope's grabbed pointer). Set one per
+          # launch with --sens=N or SCOPE_SENS=N (1.6 matched niri's accel).
+          SCOPE_SENS="${SCOPE_SENS:-}"
           SOBER_FPS_PATCH=1
           USE_CROSSHAIR=1      # becomes the overlay window for flatpak targets (below)
           # Roblox's render thread is single-core bound and 5900X CCDs are
