@@ -11,12 +11,6 @@ binds {
     Mod+I hotkey-overlay-title="System Info (fastfetch)" { spawn-sh "$HOME/.config/fastfetch/popup.sh"; }
 }
 
-input {
-    mouse {
-        accel-speed 0.6
-    }
-}
-
 // ---- App placement ---------------------------------------------------------
 // open-on-workspace only affects where a window first opens; it never moves
 // an already-open window. It also leaves the window UNFOCUSED when that

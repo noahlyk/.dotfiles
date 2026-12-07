@@ -17,7 +17,7 @@
     "winNativeTitleBar": false,
     "plugins": {
         "ChatInputButtonAPI": {
-            "enabled": false
+            "enabled": true
         },
         "CommandsAPI": {
             "enabled": true
@@ -35,7 +35,7 @@
             "enabled": false
         },
         "MessageEventsAPI": {
-            "enabled": false
+            "enabled": true
         },
         "MessagePopoverAPI": {
             "enabled": false
@@ -429,7 +429,11 @@
             "enabled": false
         },
         "SilentTyping": {
-            "enabled": false
+            "enabled": true,
+            "showIcon": true,
+            "contextMenu": true,
+            "isEnabled": true,
+            "showTypingIn": ""
         },
         "SortFriendRequests": {
             "enabled": false
@@ -525,7 +529,8 @@
             "overrideCommonKeybinds": true
         },
         "WebScreenShareFixes": {
-            "enabled": true
+            "enabled": true,
+            "betterCodecs": false
         },
         "WhoReacted": {
             "enabled": false
@@ -541,7 +546,8 @@
         },
         "NoTrack": {
             "enabled": true,
-            "disableAnalytics": true
+            "disableAnalytics": true,
+            "allowBadgeTracking": true
         },
         "Settings": {
             "enabled": true,
@@ -599,6 +605,21 @@
         },
         "ExpressionManager": {
             "enabled": false
+        },
+        "BetterSearch": {
+            "enabled": false
+        },
+        "BetterYouTubeEmbeds": {
+            "enabled": false
+        },
+        "EditUsers": {
+            "enabled": false
+        },
+        "MutedServersActivityBadge": {
+            "enabled": false
+        },
+        "VesktopPatches": {
+            "enabled": true
         }
     },
     "uiElements": {
@@ -615,7 +636,8 @@
         "authenticated": false,
         "url": "https://api.vencord.dev/",
         "settingsSync": false,
-        "settingsSyncVersion": 1794003735586
+        "settingsSyncVersion": 1796178557957
     },
-    "nativeTitleBar": false
+    "nativeTitleBar": false,
+    "disableBackgroundOptimization": true
 }

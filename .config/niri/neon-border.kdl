@@ -8,7 +8,7 @@
 // shadows live in custom-overrides.kdl.
 layout {
     border {
-        active-gradient from="#ef6c9e" to="#f7b6ed" angle=135 relative-to="workspace-view" in="oklch shorter hue"
+        active-gradient from="#ef6c8c" to="#f7b6db" angle=135 relative-to="workspace-view" in="oklch shorter hue"
         inactive-color "#494650c0"
         urgent-color "#f97386"
     }

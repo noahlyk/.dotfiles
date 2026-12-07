@@ -1,0 +1,5 @@
+#!/bin/sh
+# Starts Firefox with Marionette on (127.0.0.1:2828 only) so Claude agents can read tabs headlessly (~/.claude/skills/firefox).
+# Remove this file and ~/.local/share/applications/firefox.desktop to undo (then restart Firefox).
+export MOZ_MARIONETTE=1
+exec /usr/lib/firefox/firefox "$@"

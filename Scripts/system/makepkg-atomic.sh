@@ -50,4 +50,12 @@ if head_sha="$(git -C "$REPO_ROOT" rev-parse --verify -q HEAD)"; then
 fi
 
 cd "$TMPDIR"
+
+# Stamp the package with its maintainer (pacman -Qi "Packager") so my own builds can be found:
+# taken from the PKGBUILD's "# Maintainer:" line unless PACKAGER is already set.
+if [[ -z "${PACKAGER:-}" ]]; then
+    maintainer="$(sed -n 's/^#[[:space:]]*Maintainer:[[:space:]]*//p' PKGBUILD | head -n1)"
+    [[ -n "$maintainer" ]] && export PACKAGER="$maintainer"
+fi
+
 makepkg "$@"

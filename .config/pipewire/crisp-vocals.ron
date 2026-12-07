@@ -11,7 +11,7 @@
 // the routed mic later without hand-editing this file.
 (
     preamp_db: 12.0,
-    active_mode: "vocals",
+    active_mode: "instrumental",
 
     // This machine's hardware wiring, read by crisp-links.
     hardware: (

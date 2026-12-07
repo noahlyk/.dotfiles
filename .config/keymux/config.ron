@@ -23,7 +23,12 @@
     enabled_keyboards: [
         "0c45:8092:0110:0003", // Epomaker HE80
         "16c0:27db:0111:0003", // Glove80
+        "16c0:27d9:0111:0003" // Glove80
     ],
+    // The two Glove80 halves (each a separate USB keyboard) act as one keyboard
+    keyboard_groups: {
+        "glove80": ["16c0:27db:0111:0003", "16c0:27d9:0111:0003"],
+    },
     remaps: {
         KC_A: MT(KC_A, KC_LGUI),
         KC_S: MT(KC_S, KC_LALT),
@@ -143,7 +148,7 @@
             remaps: {
                 KC_CAPS: TO("base"),
             },
-            disabled_in_game_mode: true,
+            disabled_in_game_mode: false,
         ),
     },
     game_mode: (
@@ -156,6 +161,10 @@
             KC_LALT: KC_LALT,
         },
     ),
+    // Run by name from steno: {:run:screenshot} (lyk PHRO*PS) opens niri's region screenshot
+    commands: {
+        "screenshot": "niri msg action screenshot",
+    },
     overlay: (
         extra_keys: ['+'],
         overlay_overrides: {
@@ -164,9 +173,9 @@
         },
     ),
     per_keyboard_overrides: {
-        // Glove80
-       "16c0:27db:0111:0003": (
-            default_layer: Some("steno"),
+        // Glove80 (the group of both halves)
+       "glove80": (
+            // default_layer: Some("steno"),
             remaps: Some({
                 KC_ESC: KC_ESC,
                 KC_F1: TO("base"),
@@ -214,7 +223,7 @@
                         KC_F9: TO("nohrm"),
                         KC_F10: TO("steno"),
                     },
-                    disabled_in_game_mode: true,
+                    disabled_in_game_mode: false,
                 ),
             }),
         ),

@@ -57,10 +57,6 @@ input {
     touchpad {
         tap
     }
-    mouse {
-        accel-profile "flat"
-        accel-speed 0.6
-    }
     warp-mouse-to-focus
     mod-key "Super"
 }

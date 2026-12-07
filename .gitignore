@@ -77,3 +77,15 @@ __pycache__/
 
 # Machine-local generated ids
 .local/share/fonts/claude-glyph/.uuid
+
+# Backups and previous-version copies
+*.bak
+*.bak-*
+.config/keymux/steno/.lyk-previous/
+.config/typeladder/dictionaries/
+
+# App caches, window state and personal data
+.config/libadblock/
+.config/kicad/
+.config/freerouting/
+.config/niri-calendar-todo/tasks.json
