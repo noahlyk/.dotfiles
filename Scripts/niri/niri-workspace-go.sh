@@ -8,6 +8,8 @@
 
 set -euo pipefail
 
+touch "$XDG_RUNTIME_DIR/niri-master.peek"   # navigation: no auto-promote
+
 cmd="${1:-}"
 ws="${2:-}"
 smart="${3:-}"

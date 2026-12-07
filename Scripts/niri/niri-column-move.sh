@@ -5,6 +5,8 @@
 
 set -euo pipefail
 
+touch "$XDG_RUNTIME_DIR/niri-master.peek"   # navigation: no auto-promote
+
 index="${1:-}"
 
 if [ -z "$index" ]; then
