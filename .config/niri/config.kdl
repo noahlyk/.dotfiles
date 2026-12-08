@@ -110,7 +110,7 @@ overview {
 
 // dms already registers its own polkit authentication agent at session
 // start; a separate mate-polkit agent errors "already exists" and is a no-op.
-spawn-at-startup "bash" "-c" "wl-paste --watch cliphist store &"
+spawn-at-startup "wl-paste" "--watch" "cliphist" "store"
 // Each lands on its workspace via open-on-workspace rules in custom-overrides.kdl,
 // where open-focused rules also take you to firefox/keepassxc/kitty/obs/sober
 spawn-at-startup "steam" "-silent"
@@ -177,13 +177,9 @@ binds {
     Mod+Tab repeat=false hotkey-overlay-title="Overview" { toggle-overview; }
     Mod+Shift+Slash { show-hotkey-overlay; }
 
-    Shift+F12 hotkey-overlay-title="OBS Save Replay" {
-        spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/obs_ws.py replay"
-    }
+    Shift+F12 hotkey-overlay-title="OBS Save Replay" { spawn "~/.config/niri/scripts/obs_ws.py" "replay"; }
 
-    // MouseRight {
-    //     spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/obs_ws.py toggle-recording-with-music"
-    // }
+    // MouseRight { spawn "~/.config/niri/scripts/obs_ws.py" "toggle-recording-with-music"; }
 
     // wayscriber one-shot: no standby daemon. Home click-picks a monitor
     // (via an invisible slurp point-select) and opens the overlay there.
@@ -192,12 +188,10 @@ binds {
     // Once open, wayscriber grabs the keyboard itself, so undo/clear/color/
     // etc. all work via its own shortcuts (Ctrl+Z, E, Escape) with no extra
     // binds needed here. See ~/.config/niri/scripts/wayscriber-toggle.sh.
-    Home hotkey-overlay-title="Wayscriber Draw Overlay" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/wayscriber-toggle.sh"; }
+    Home hotkey-overlay-title="Wayscriber Draw Overlay" { spawn "~/.config/niri/scripts/wayscriber-toggle.sh"; }
 
 
-    Mod+Shift+C hotkey-overlay-title="Open Odds Calculator" {
-        spawn "kitty" "sh" "-c" "cd ~/code/noahlyk/odds && exec $HOME/.local/bin/uv run python launch.py"
-    }
+    Mod+Shift+C hotkey-overlay-title="Open Odds Calculator" { spawn "kitty" "--working-directory=/home/fib/code/noahlyk/odds" "/home/fib/.local/bin/uv" "run" "python" "launch.py"; }
     Mod+Space hotkey-overlay-title="Application Launcher" {
         spawn "dms" "ipc" "call" "spotlight" "toggle";
     }
@@ -213,27 +207,21 @@ binds {
     Mod+Y hotkey-overlay-title="Browse Wallpapers" {
         spawn "dms" "ipc" "call" "dankdash" "wallpaper";
     }
-    Mod+D hotkey-overlay-title="Download Clipboard URL" {
-        spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/download.sh --temp --notify";
-    }
+    Mod+D hotkey-overlay-title="Download Clipboard URL" { spawn "~/.config/niri/scripts/download.sh" "--temp" "--notify"; }
     Mod+N hotkey-overlay-title="Notification Center" {
         spawn "dms" "ipc" "call" "notifications" "toggle";
     }
     Mod+E hotkey-overlay-title="File Manager" {
         spawn "env" "QT_QPA_PLATFORMTHEME=gtk3" "dolphin";
     }
-    Mod+Shift+N hotkey-overlay-title="Notepad" {
-        spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/focus-or-spawn-notes"
-    }
+    Mod+Shift+N hotkey-overlay-title="Notepad" { focus-or-spawn "notes" "kitty" "--class" "notes" "-o" "background=#000000" "-o" "background_opacity=1" "-o" "font_size=36" "nvim" "-u" "/home/fib/.config/nvim/notepad.vim" "/tmp/notes.md"; }
     Mod+Alt+L hotkey-overlay-title="Lock Screen" {
         spawn "dms" "ipc" "call" "lock" "lock";
     }
     Ctrl+Alt+Backspace hotkey-overlay-title="Power Menu" {
         spawn "dms" "ipc" "call" "powermenu" "toggle";
     }
-    Ctrl+Alt+Escape hotkey-overlay-title="System Monitor (btop)" {
-        spawn "kitty" "sh" "-c" "btop"
-    }
+    Ctrl+Alt+Escape hotkey-overlay-title="System Monitor (btop)" { spawn "kitty" "btop"; }
 
     Ctrl+Alt+Delete { quit; }
     XF86AudioPlay { spawn "playerctl" "play-pause"; }
@@ -337,9 +325,7 @@ binds {
     Mod+9 hotkey-overlay-title="Go to Workspace mon1-7" { focus-workspace-master "mon1-7"; }
     Mod+0 hotkey-overlay-title="Go to Workspace mon3-2" { focus-workspace-master "mon3-2"; }
 
-    Mod+Return hotkey-overlay-title="Open Terminal" {
-        spawn "kitty" "sh" "-c" "tmux-leap goto ~" // || tmux new -A || tmux a || tmux"
-    }
+    Mod+Return hotkey-overlay-title="Open Terminal" { spawn "kitty" "tmux-leap" "goto" "/home/fib"; }
     Mod+Grave hotkey-overlay-title="Master Column Toggle" { toggle-master; }
     Mod+Shift+Grave hotkey-overlay-title="Pause/Resume Auto Master" { toggle-auto-master; }
 
@@ -396,18 +382,10 @@ binds {
     XF86Launch1 hotkey-overlay-title="Screenshot (select)" { screenshot; }
     Ctrl+XF86Launch1 hotkey-overlay-title="Screenshot Screen" { screenshot-screen; }
     Alt+XF86Launch1 hotkey-overlay-title="Screenshot Window" { screenshot-window; }
-    Print hotkey-overlay-title="Screenshot + Annotate" {
-        spawn-sh "$HOME/.config/niri/scripts/priority-run.sh sh -c 'tmp=$(mktemp /tmp/screenshot.XXXXXX.png); niri msg action screenshot -p false --path \"$tmp\"; while [ ! -s \"$tmp\" ]; do sleep 0.05; done; satty --filename \"$tmp\"; rm -- \"$tmp\"'"
-    }
-    Ctrl+Print hotkey-overlay-title="Screenshot Screen + Annotate" {
-        spawn-sh "$HOME/.config/niri/scripts/priority-run.sh sh -c 'tmp=$(mktemp /tmp/screenshot.XXXXXX.png); niri msg action screenshot-screen -p false --path \"$tmp\"; while [ ! -s \"$tmp\" ]; do sleep 0.05; done; satty --filename \"$tmp\"; rm -- \"$tmp\"'"
-    }
-    Alt+Print hotkey-overlay-title="Screenshot Window + Annotate" {
-        spawn-sh "$HOME/.config/niri/scripts/priority-run.sh sh -c 'tmp=$(mktemp /tmp/screenshot.XXXXXX.png); niri msg action screenshot-window --path \"$tmp\"; while [ ! -s \"$tmp\" ]; do sleep 0.05; done; satty --filename \"$tmp\"; rm -- \"$tmp\"'"
-    }
-    Shift+Print hotkey-overlay-title="Screenshot OCR" {
-        spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-ocr.sh"
-    }
+    Print hotkey-overlay-title="Screenshot + Annotate" { screenshot-then "satty" "--filename"; }
+    Ctrl+Print hotkey-overlay-title="Screenshot Screen + Annotate" { screenshot-screen-then "satty" "--filename"; }
+    Alt+Print hotkey-overlay-title="Screenshot Window + Annotate" { screenshot-window-then "satty" "--filename"; }
+    Shift+Print hotkey-overlay-title="Screenshot OCR" { screenshot-then "~/.config/niri/scripts/niri-ocr.sh"; }
 
 
     Mod+Escape allow-inhibiting=false hotkey-overlay-title="Toggle Shortcuts Inhibit" { toggle-keyboard-shortcuts-inhibit; }
