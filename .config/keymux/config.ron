@@ -143,6 +143,8 @@
                     "*": Key(KC_Y),
                     "+": Key(KC_T),
                     "+|G": Key(KC_G),
+                    // Q is the number bar: the left pinky reaches it one row up (S- is on A); the number row still works
+                    "#|Q": Key(KC_Q),
                 },
             )),
             remaps: {
@@ -170,6 +172,8 @@
         overlay_overrides: {
             // The join key is its own tall column between the left hand and the star
             "+": ColumnBefore("*"),
+            // `#` is on Q: draw it over the top half of S- instead of as a bar
+            "#": SplitKey(slot: "S-", half: Top),
         },
     ),
     per_keyboard_overrides: {
@@ -215,6 +219,8 @@
                             "*": Key(KC_Y),
                             "+": Key(KC_T),
                             "+|G": Key(KC_G),
+                            // Q is the number bar: the left pinky reaches it one row up (S- is on A); the number row still works
+                            "#|Q": Key(KC_Q),
                         },
                     )),
                     remaps: {
