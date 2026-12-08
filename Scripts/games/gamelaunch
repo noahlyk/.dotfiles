@@ -80,6 +80,23 @@ while [[ $# -gt 0 ]]; do
           USE_CROSSHAIR=1
           ;;
         sober)
+          # Native Wayland, no gamescope. niri keeps the pointer inside
+          # (grab-mouse-when-focused) and handles fullscreen and VRR through its
+          # Sober rules. If the camera stops at the screen edge, Roblox is not
+          # getting relative motion: use --preconfig sober-scope.
+          FLATPAK_APP_ID="org.vinegarhq.Sober"
+          USE_SCOPE=0
+          FLATPAK_X11=0
+          USE_RT=0
+          HUD_MODE="default"
+          SOBER_COPY_MANGOHUD=1
+          SOBER_FPS_PATCH=1
+          USE_CROSSHAIR=1
+          # One CCD for Roblox's single render thread (see sober-scope).
+          PIN_CPUS="${PIN_CPUS:-0-5}"
+          ;;
+        sober-scope)
+          # The previous setup, kept as a fallback for "sober".
           # XWayland inside nested gamescope with --force-grab-cursor: Roblox
           # never got a pointer lock on native Wayland or plain XWayland, so
           # gamescope forces the grab. Cursor stays visible for menus; no
@@ -115,23 +132,6 @@ while [[ $# -gt 0 ]]; do
           # ranks it higher (cpu0-5 = 196-216 vs cpu6-11 = 166-191), and 0-5 felt
           # smoother than 6-11 in testing. Override: PIN_CPUS=6-11.
           PIN_CPUS="${PIN_CPUS:-0-5}"
-          ;;
-        sober-x11)
-          # Fallback: Sober on XWayland inside nested gamescope. Keep the cursor
-          # grab (Roblox pointer lock breaks without it) but show the cursor
-          # for menus. No immediate flips (tearing when nested), no --rt (no
-          # CAP_SYS_NICE). HUD via gamescope --mangoapp, never the layer too.
-          FLATPAK_APP_ID="org.vinegarhq.Sober"
-          USE_SCOPE=1
-          FLATPAK_X11=1
-          FORCE_GRAB=1
-          HIDE_CURSOR=0
-          USE_IMMEDIATE_FLIPS=0
-          USE_RT=0
-          HUD_MODE="default"
-          SOBER_FPS_PATCH=1
-          USE_CROSSHAIR=1
-          PIN_CPUS="${PIN_CPUS:-6-11}"
           ;;
         how2fish)
           HUD_MODE="default"
