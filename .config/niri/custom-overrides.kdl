@@ -59,6 +59,15 @@ window-rule {
     block-out-from "screencast"
 }
 
+// Mouse runs at 3200 DPI (4x of 800): flat profile, speed = 1 + accel-speed,
+// so -0.75 is exactly 1/4 and the desktop feels like 800 DPI.
+input {
+    mouse {
+        accel-profile "flat"
+        accel-speed -0.75
+    }
+}
+
 // dms/cursor.kdl is regenerated, so cursor tweaks live here.
 cursor {
     hide-after-inactive-ms 3000
