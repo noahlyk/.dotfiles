@@ -57,7 +57,8 @@ input {
     touchpad {
         tap
     }
-    warp-mouse-to-focus
+    // always centre, so every auto-master move warps (and niri-flash.py marks it)
+    warp-mouse-to-focus mode="center-xy-always"
     mod-key "Super"
 }
 

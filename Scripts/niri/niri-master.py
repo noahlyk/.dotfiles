@@ -7,6 +7,9 @@ column 1; the rest of the columns stay in most-recently-used order.
 A window opened while the overview is up closes the overview, so it is visible
 and gets the keyboard (and is then promoted like any other new window).
 
+Each promotion warps the pointer (warp-mouse-to-focus "center-xy-always"), so
+it is followed by a neon ring from niri-flash.py.
+
 Not reordered:
   - keyboard/wheel navigation (those binds go through niri-peek.sh, which
     touches the peek file just before acting)
@@ -26,6 +29,7 @@ RUNTIME = os.environ["XDG_RUNTIME_DIR"]
 PEEK = os.path.join(RUNTIME, "niri-master.peek")
 PAUSED = os.path.join(RUNTIME, "niri-master.paused")
 PEEK_SECONDS = 0.4
+FLASH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "niri-flash.py")
 
 
 def peeking():
@@ -51,6 +55,7 @@ def main():
     except BlockingIOError:
         sys.exit(0)
 
+    flash = subprocess.Popen([FLASH], stdin=subprocess.PIPE)
     current = None  # focused window id
     picked = None  # last focused tiled window id
     known = set()  # open window ids, to tell new windows from changed ones
@@ -100,6 +105,11 @@ def main():
         if skip or wid == previous or not pos or pos[0] == 1 or not win["is_focused"]:
             continue
         action("move-column-to-index", "1")
+        try:
+            flash.stdin.write(b"\n")
+            flash.stdin.flush()
+        except BrokenPipeError:
+            pass  # the ring is cosmetic; keep managing windows
 
 
 if __name__ == "__main__":
