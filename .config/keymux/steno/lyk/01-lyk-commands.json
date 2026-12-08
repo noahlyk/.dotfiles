@@ -34,7 +34,7 @@
 "PHROLG": "{:engine:toggle}",
 "R-R": "{^~|\n^}",
 "*UPD": "{*<}",
-"SP-LS": "{*!}",
+"SP-LS": "{:retro_join}",
 "STPH-FR": "{:firstup:except=STPH*}{#Home}{^}",
 "STPH-LG": "{:firstup:except=STPH*}{#End}{^}",
 "STPH-RPG": "{:firstup:except=STPH*}{#Page_Up}{^}",
