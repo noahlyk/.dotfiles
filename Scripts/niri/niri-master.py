@@ -10,6 +10,9 @@ and gets the keyboard (and is then promoted like any other new window).
 Each promotion warps the pointer (warp-mouse-to-focus "center-xy-always"), so
 it is followed by a neon ring from niri-flash.py.
 
+On noahlyk's niri build (github.com/noahlyk/niri) the compositor draws the ring
+and leaves the overview itself, so both are skipped here.
+
 Not reordered:
   - keyboard/wheel navigation (those binds go through niri-peek.sh, which
     touches the peek file just before acting)
@@ -55,7 +58,8 @@ def main():
     except BlockingIOError:
         sys.exit(0)
 
-    flash = subprocess.Popen([FLASH], stdin=subprocess.PIPE)
+    patched = "noahlyk" in query("version").get("compositor", "")
+    flash = None if patched else subprocess.Popen([FLASH], stdin=subprocess.PIPE)
     current = None  # focused window id
     picked = None  # last focused tiled window id
     known = set()  # open window ids, to tell new windows from changed ones
@@ -80,7 +84,7 @@ def main():
         if kind == "WindowOpenedOrChanged" and data["window"]["id"] not in known:
             new = data["window"]["id"]
             known.add(new)
-            if overview and not os.path.exists(PAUSED):
+            if overview and not patched and not os.path.exists(PAUSED):
                 # Only if it landed where you are, not on some other workspace.
                 if any(ws["is_focused"] and ws["active_window_id"] == new for ws in query("workspaces")):
                     action("close-overview")  # the focus event that follows promotes it
@@ -105,6 +109,8 @@ def main():
         if skip or wid == previous or not pos or pos[0] == 1 or not win["is_focused"]:
             continue
         action("move-column-to-index", "1")
+        if not flash:
+            continue
         try:
             flash.stdin.write(b"\n")
             flash.stdin.flush()
