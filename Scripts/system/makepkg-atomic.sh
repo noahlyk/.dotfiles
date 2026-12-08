@@ -20,7 +20,8 @@ trap cleanup EXIT
 
 # Copy all git-tracked + untracked-but-not-ignored files into the temp dir
 # git ls-files -co --exclude-standard: cached (tracked) + other (untracked, non-ignored)
-git -C "$REPO_ROOT" ls-files -co --exclude-standard | while IFS= read -r file; do
+# -z: otherwise git quotes names with non-ASCII characters and the copy fails.
+git -C "$REPO_ROOT" ls-files -coz --exclude-standard | while IFS= read -r -d '' file; do
     src="$REPO_ROOT/$file"
 
     # A nested git repo boundary (e.g. a worktree under .claude/worktrees/,
