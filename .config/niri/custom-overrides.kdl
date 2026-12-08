@@ -154,7 +154,7 @@ window-rule {
     match
     exclude app-id="."
     open-fullscreen true
-    variable-refresh-rate "fullscreen-only"
+    variable-refresh-rate true
     geometry-corner-radius 0
     open-on-workspace "mon1-1"
 }
@@ -176,7 +176,7 @@ window-rule {
     match app-id="^org\\.vinegarhq\\.Sober$"
     open-on-workspace "mon1-1"
     open-fullscreen true
-    variable-refresh-rate "fullscreen-only"
+    variable-refresh-rate true
     geometry-corner-radius 0
 }
 
@@ -188,25 +188,19 @@ window-rule {
     match app-id="^cs2$"
     open-on-workspace "mon1-1"
     open-fullscreen true
-    variable-refresh-rate "fullscreen-only"
+    variable-refresh-rate true
     geometry-corner-radius 0
 }
 
 // ---- Games -------------------------------------------------------------------
 // Native games keep the pointer inside while focused (switch away with the
-// keyboard). gamescope windows grab on their own. VRR only when really
-// fullscreen, which also covers the dms rule's steam_app_ games.
+// keyboard). gamescope windows grab on their own. VRR is plain on-demand
+// ("fullscreen-only" was tried and reverted: Sober ran worse).
 window-rule {
     match app-id="^org\\.vinegarhq\\.Sober$"
     match app-id="^cs2$"
     match app-id="^steam_app_"
     grab-mouse-when-focused true
-}
-window-rule {
-    match app-id="^steam_app_"
-    match app-id="gamescope"
-    match app-id="^gamelaunch$"
-    variable-refresh-rate "fullscreen-only"
 }
 
 // Mod+Shift+N notes window (was a script that toggled windowed fullscreen)
