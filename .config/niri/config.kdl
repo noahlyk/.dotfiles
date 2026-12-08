@@ -328,6 +328,8 @@ binds {
     Mod+Return hotkey-overlay-title="Open Terminal" { spawn "kitty" "tmux-leap" "goto" "/home/fib"; }
     Mod+Grave hotkey-overlay-title="Master Column Toggle" { toggle-master; }
     Mod+Shift+Grave hotkey-overlay-title="Pause/Resume Auto Master" { toggle-auto-master; }
+    Mod+Z hotkey-overlay-title="Undo Layout/Focus" { undo-layout; }
+    Mod+Shift+Z hotkey-overlay-title="Redo Layout/Focus" { redo-layout; }
 
     Mod+Shift+1 hotkey-overlay-title="Move Column to Workspace mon1-1" { move-column-to-workspace-master "mon1-1"; }
     Mod+Shift+2 hotkey-overlay-title="Move Column to Workspace mon2-1" { move-column-to-workspace-master "mon2-1"; }
