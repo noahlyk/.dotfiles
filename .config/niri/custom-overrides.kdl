@@ -14,8 +14,17 @@ binds {
 // ---- App placement ---------------------------------------------------------
 // open-on-workspace only affects where a window first opens; it never moves
 // an already-open window. It also leaves the window UNFOCUSED when that
-// workspace isn't the one you're on, so scripts/focus-on-open.sh (started
-// from config.kdl) focuses firefox/keepassxc/kitty/obs once they appear.
+// workspace isn't the one you're on, hence the open-focused rule below.
+
+window-rule {
+    match app-id="^firefox$"
+    match app-id="^org\\.keepassxc\\.KeePassXC$"
+    match app-id="^kitty$"
+    match app-id="^com\\.obsproject\\.Studio$"
+    match app-id="^org\\.vinegarhq\\.Sober$"
+    exclude title="^Notes nvim$"
+    open-focused true
+}
 
 window-rule {
     match app-id="^vesktop$"
@@ -155,7 +164,7 @@ recent-windows {
 // rules above never matched it. Same workspace as Steam games, plus variable
 // refresh. open-fullscreen: Roblox's own fullscreen setting maps to an odd
 // in-between state under niri (neither tiled nor fullscreen), so have niri
-// make it a real fullscreen window when it opens. focus-on-open.sh focuses it.
+// make it a real fullscreen window when it opens (focused by the rule above).
 window-rule {
     match app-id="^org\\.vinegarhq\\.Sober$"
     open-on-workspace "mon1-1"

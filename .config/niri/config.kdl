@@ -57,7 +57,11 @@ input {
     touchpad {
         tap
     }
-    // always centre, so every auto-master move warps (and niri-flash.py marks it)
+    // auto-master and swallow-unbound-mod-keys need github.com/noahlyk/niri (so do the
+    // *-master, *-column and *-named-workspace actions below)
+    auto-master
+    swallow-unbound-mod-keys
+    // always centre, so every auto-master move warps (and niri marks it with a ring)
     warp-mouse-to-focus mode="center-xy-always"
     mod-key "Super"
 }
@@ -107,13 +111,10 @@ overview {
 // dms already registers its own polkit authentication agent at session
 // start; a separate mate-polkit agent errors "already exists" and is a no-op.
 spawn-at-startup "bash" "-c" "wl-paste --watch cliphist store &"
-// Each lands on its workspace via open-on-workspace rules in custom-overrides.kdl;
-// focus-on-open.sh then focuses firefox/keepassxc/kitty/obs when they open
+// Each lands on its workspace via open-on-workspace rules in custom-overrides.kdl,
+// where open-focused rules also take you to firefox/keepassxc/kitty/obs/sober
 spawn-at-startup "steam" "-silent"
 spawn-at-startup "firefox"
-spawn-at-startup "bash" "-c" "$HOME/.config/niri/scripts/focus-on-open.sh"
-// Moves a clicked / newly focused window to column 1 (master).
-spawn-at-startup "bash" "-c" "$HOME/.config/niri/scripts/niri-master.py"
 environment {
   XDG_CURRENT_DESKTOP "niri"
   QT_QPA_PLATFORM "wayland"
@@ -170,9 +171,6 @@ animations {
     curve "cubic-bezier" 0.34 1.2 0.64 1
   }
 }
-
-// Swallow unbound Super chords; must precede every real binds block (later wins).
-include "dead-mod-binds.kdl"
 
 binds {
     Mod+O repeat=false hotkey-overlay-title="Overview" { toggle-overview; }
@@ -252,8 +250,8 @@ binds {
     Mod+F hotkey-overlay-title="Fullscreen" { fullscreen-window; }
     Mod+Shift+F hotkey-overlay-title="Windowed Fullscreen" { toggle-windowed-fullscreen; }
     Mod+T hotkey-overlay-title="Toggle Floating" { toggle-window-floating; }
-    Mod+Shift+T hotkey-overlay-title="Switch Floating/Tiling Focus" { spawn-sh "$HOME/.config/niri/scripts/niri-peek.sh switch-focus-between-floating-and-tiling"; }
-    Mod+Shift+Ctrl+T hotkey-overlay-title="Focus Urgent Window" { spawn-sh "$HOME/.config/niri/scripts/focus-urgent.sh"; }
+    Mod+Shift+T hotkey-overlay-title="Switch Floating/Tiling Focus" { switch-focus-between-floating-and-tiling; }
+    Mod+Shift+Ctrl+T hotkey-overlay-title="Focus Urgent Window" { focus-urgent-window; }
 
     // Discord/portal screenshare: share the "Dynamic Cast Target" entry once,
     // then repoint it live with these without restarting the share.
@@ -262,14 +260,14 @@ binds {
     Mod+F12 hotkey-overlay-title="Cast: Stop Sharing Target" { clear-dynamic-cast-target; }
     Mod+W hotkey-overlay-title="Toggle Tabbed Column" { toggle-column-tabbed-display; }
 
-    Mod+Left hotkey-overlay-title="Focus Left" { spawn-sh "$HOME/.config/niri/scripts/niri-peek.sh focus-column-or-monitor-left"; }
-    Mod+Down hotkey-overlay-title="Focus Down" { spawn-sh "$HOME/.config/niri/scripts/niri-peek.sh focus-window-or-monitor-down"; }
-    Mod+Up hotkey-overlay-title="Focus Up" { spawn-sh "$HOME/.config/niri/scripts/niri-peek.sh focus-window-or-monitor-up"; }
-    Mod+Right hotkey-overlay-title="Focus Right" { spawn-sh "$HOME/.config/niri/scripts/niri-peek.sh focus-column-or-monitor-right"; }
-    Mod+H hotkey-overlay-title="Focus Left" { spawn-sh "$HOME/.config/niri/scripts/niri-peek.sh focus-column-or-monitor-left"; }
-    Mod+J hotkey-overlay-title="Focus Down" { spawn-sh "$HOME/.config/niri/scripts/niri-peek.sh focus-window-or-monitor-down"; }
-    Mod+K hotkey-overlay-title="Focus Up" { spawn-sh "$HOME/.config/niri/scripts/niri-peek.sh focus-window-or-monitor-up"; }
-    Mod+L hotkey-overlay-title="Focus Right" { spawn-sh "$HOME/.config/niri/scripts/niri-peek.sh focus-column-or-monitor-right"; }
+    Mod+Left hotkey-overlay-title="Focus Left" { focus-column-or-monitor-left; }
+    Mod+Down hotkey-overlay-title="Focus Down" { focus-window-or-monitor-down; }
+    Mod+Up hotkey-overlay-title="Focus Up" { focus-window-or-monitor-up; }
+    Mod+Right hotkey-overlay-title="Focus Right" { focus-column-or-monitor-right; }
+    Mod+H hotkey-overlay-title="Focus Left" { focus-column-or-monitor-left; }
+    Mod+J hotkey-overlay-title="Focus Down" { focus-window-or-monitor-down; }
+    Mod+K hotkey-overlay-title="Focus Up" { focus-window-or-monitor-up; }
+    Mod+L hotkey-overlay-title="Focus Right" { focus-column-or-monitor-right; }
 
     Mod+Shift+Left hotkey-overlay-title="Move Left" { move-column-left; }
     Mod+Shift+Down hotkey-overlay-title="Move Down" { move-window-down; }
@@ -280,19 +278,19 @@ binds {
     Mod+Shift+K hotkey-overlay-title="Move Up" { move-window-up; }
     Mod+Shift+L hotkey-overlay-title="Move Right" { move-column-right; }
 
-    Mod+Home hotkey-overlay-title="Focus First Column" { spawn-sh "$HOME/.config/niri/scripts/niri-peek.sh focus-column-first"; }
-    Mod+End hotkey-overlay-title="Focus Last Column" { spawn-sh "$HOME/.config/niri/scripts/niri-peek.sh focus-column-last"; }
+    Mod+Home hotkey-overlay-title="Focus First Column" { focus-column-first; }
+    Mod+End hotkey-overlay-title="Focus Last Column" { focus-column-last; }
     Mod+Ctrl+Home hotkey-overlay-title="Move Column to First" { move-column-to-first; }
     Mod+Ctrl+End hotkey-overlay-title="Move Column to Last" { move-column-to-last; }
 
-    Mod+Ctrl+Left hotkey-overlay-title="Focus Monitor Left" { spawn-sh "$HOME/.config/niri/scripts/niri-peek.sh focus-monitor-left"; }
-    Mod+Ctrl+Down hotkey-overlay-title="Focus Monitor Down" { spawn-sh "$HOME/.config/niri/scripts/niri-peek.sh focus-monitor-down"; }
-    Mod+Ctrl+Up hotkey-overlay-title="Focus Monitor Up" { spawn-sh "$HOME/.config/niri/scripts/niri-peek.sh focus-monitor-up"; }
-    Mod+Ctrl+Right hotkey-overlay-title="Focus Monitor Right" { spawn-sh "$HOME/.config/niri/scripts/niri-peek.sh focus-monitor-right"; }
-    Mod+Ctrl+H hotkey-overlay-title="Focus Monitor Left" { spawn-sh "$HOME/.config/niri/scripts/niri-peek.sh focus-monitor-left"; }
-    Mod+Ctrl+J hotkey-overlay-title="Focus Monitor Down" { spawn-sh "$HOME/.config/niri/scripts/niri-peek.sh focus-monitor-down"; }
-    Mod+Ctrl+K hotkey-overlay-title="Focus Monitor Up" { spawn-sh "$HOME/.config/niri/scripts/niri-peek.sh focus-monitor-up"; }
-    Mod+Ctrl+L hotkey-overlay-title="Focus Monitor Right" { spawn-sh "$HOME/.config/niri/scripts/niri-peek.sh focus-monitor-right"; }
+    Mod+Ctrl+Left hotkey-overlay-title="Focus Monitor Left" { focus-monitor-left; }
+    Mod+Ctrl+Down hotkey-overlay-title="Focus Monitor Down" { focus-monitor-down; }
+    Mod+Ctrl+Up hotkey-overlay-title="Focus Monitor Up" { focus-monitor-up; }
+    Mod+Ctrl+Right hotkey-overlay-title="Focus Monitor Right" { focus-monitor-right; }
+    Mod+Ctrl+H hotkey-overlay-title="Focus Monitor Left" { focus-monitor-left; }
+    Mod+Ctrl+J hotkey-overlay-title="Focus Monitor Down" { focus-monitor-down; }
+    Mod+Ctrl+K hotkey-overlay-title="Focus Monitor Up" { focus-monitor-up; }
+    Mod+Ctrl+L hotkey-overlay-title="Focus Monitor Right" { focus-monitor-right; }
 
     Mod+Shift+Ctrl+Left hotkey-overlay-title="Move Column to Monitor Left" { move-column-to-monitor-left; }
     Mod+Shift+Ctrl+Down hotkey-overlay-title="Move Column to Monitor Down" { move-column-to-monitor-down; }
@@ -303,84 +301,80 @@ binds {
     Mod+Shift+Ctrl+K hotkey-overlay-title="Move Column to Monitor Up" { move-column-to-monitor-up; }
     Mod+Shift+Ctrl+L hotkey-overlay-title="Move Column to Monitor Right" { move-column-to-monitor-right; }
 
-    Mod+Page_Down hotkey-overlay-title="Next Workspace" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-cycle.sh next focus"; }
-    Mod+Page_Up hotkey-overlay-title="Previous Workspace" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-cycle.sh prev focus"; }
-    Mod+Shift+Ctrl+U hotkey-overlay-title="Move Column to Next Workspace" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-cycle.sh next move"; }
-    Mod+Shift+Ctrl+I hotkey-overlay-title="Move Column to Previous Workspace" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-cycle.sh prev move"; }
+    Mod+Page_Down hotkey-overlay-title="Next Workspace" { focus-named-workspace-next; }
+    Mod+Page_Up hotkey-overlay-title="Previous Workspace" { focus-named-workspace-previous; }
+    Mod+Shift+Ctrl+U hotkey-overlay-title="Move Column to Next Workspace" { move-column-to-named-workspace-next; }
+    Mod+Shift+Ctrl+I hotkey-overlay-title="Move Column to Previous Workspace" { move-column-to-named-workspace-previous; }
 
-    Mod+Shift+Page_Down hotkey-overlay-title="Move Column to Next Workspace" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-cycle.sh next move"; }
-    Mod+Shift+Page_Up hotkey-overlay-title="Move Column to Previous Workspace" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-cycle.sh prev move"; }
-    Mod+Shift+U hotkey-overlay-title="Move Column to Next Workspace" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-cycle.sh next move"; }
-    Mod+Shift+I hotkey-overlay-title="Move Column to Previous Workspace" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-cycle.sh prev move"; }
+    Mod+Shift+Page_Down hotkey-overlay-title="Move Column to Next Workspace" { move-column-to-named-workspace-next; }
+    Mod+Shift+Page_Up hotkey-overlay-title="Move Column to Previous Workspace" { move-column-to-named-workspace-previous; }
+    Mod+Shift+U hotkey-overlay-title="Move Column to Next Workspace" { move-column-to-named-workspace-next; }
+    Mod+Shift+I hotkey-overlay-title="Move Column to Previous Workspace" { move-column-to-named-workspace-previous; }
 
-    Mod+WheelScrollDown      cooldown-ms=150 { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-cycle.sh next focus"; }
-    Mod+WheelScrollUp        cooldown-ms=150 { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-cycle.sh prev focus"; }
-    Mod+Ctrl+WheelScrollDown cooldown-ms=150 { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-cycle.sh next move"; }
-    Mod+Ctrl+WheelScrollUp   cooldown-ms=150 { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-cycle.sh prev move"; }
+    Mod+WheelScrollDown      cooldown-ms=150 { focus-named-workspace-next; }
+    Mod+WheelScrollUp        cooldown-ms=150 { focus-named-workspace-previous; }
+    Mod+Ctrl+WheelScrollDown cooldown-ms=150 { move-column-to-named-workspace-next; }
+    Mod+Ctrl+WheelScrollUp   cooldown-ms=150 { move-column-to-named-workspace-previous; }
 
-    Mod+WheelScrollRight      { spawn-sh "$HOME/.config/niri/scripts/niri-peek.sh focus-column-right-or-first"; }
-    Mod+WheelScrollLeft       { spawn-sh "$HOME/.config/niri/scripts/niri-peek.sh focus-column-left-or-last"; }
+    Mod+WheelScrollRight      { focus-column-right-or-first; }
+    Mod+WheelScrollLeft       { focus-column-left-or-last; }
     Mod+Ctrl+WheelScrollRight { move-column-right; }
     Mod+Ctrl+WheelScrollLeft  { move-column-left; }
 
-    Mod+Shift+WheelScrollDown      { spawn-sh "$HOME/.config/niri/scripts/niri-peek.sh focus-column-right-or-first"; }
-    Mod+Shift+WheelScrollUp        { spawn-sh "$HOME/.config/niri/scripts/niri-peek.sh focus-column-left-or-last"; }
+    Mod+Shift+WheelScrollDown      { focus-column-right-or-first; }
+    Mod+Shift+WheelScrollUp        { focus-column-left-or-last; }
     Mod+Ctrl+Shift+WheelScrollDown { move-column-right; }
     Mod+Ctrl+Shift+WheelScrollUp   { move-column-left; }
 
-    Mod+1 hotkey-overlay-title="Go to Workspace mon1-1" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-go.sh focus mon1-1 smart"; }
-    Mod+2 hotkey-overlay-title="Go to Workspace mon2-1" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-go.sh focus mon2-1 smart"; }
-    Mod+3 hotkey-overlay-title="Go to Workspace mon3-1" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-go.sh focus mon3-1 smart"; }
-    Mod+4 hotkey-overlay-title="Go to Workspace mon1-2" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-go.sh focus mon1-2"; }
-    Mod+5 hotkey-overlay-title="Go to Workspace mon1-3" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-go.sh focus mon1-3"; }
-    Mod+6 hotkey-overlay-title="Go to Workspace mon1-4" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-go.sh focus mon1-4"; }
-    Mod+7 hotkey-overlay-title="Go to Workspace mon1-5" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-go.sh focus mon1-5"; }
-    Mod+8 hotkey-overlay-title="Go to Workspace mon1-6" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-go.sh focus mon1-6"; }
-    Mod+9 hotkey-overlay-title="Go to Workspace mon1-7" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-go.sh focus mon1-7"; }
-    Mod+0 hotkey-overlay-title="Go to Workspace mon3-2" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-go.sh focus mon3-2"; }
+    Mod+1 hotkey-overlay-title="Go to Workspace mon1-1" { focus-workspace-master "mon1-1" smart=true; }
+    Mod+2 hotkey-overlay-title="Go to Workspace mon2-1" { focus-workspace-master "mon2-1" smart=true; }
+    Mod+3 hotkey-overlay-title="Go to Workspace mon3-1" { focus-workspace-master "mon3-1" smart=true; }
+    Mod+4 hotkey-overlay-title="Go to Workspace mon1-2" { focus-workspace-master "mon1-2"; }
+    Mod+5 hotkey-overlay-title="Go to Workspace mon1-3" { focus-workspace-master "mon1-3"; }
+    Mod+6 hotkey-overlay-title="Go to Workspace mon1-4" { focus-workspace-master "mon1-4"; }
+    Mod+7 hotkey-overlay-title="Go to Workspace mon1-5" { focus-workspace-master "mon1-5"; }
+    Mod+8 hotkey-overlay-title="Go to Workspace mon1-6" { focus-workspace-master "mon1-6"; }
+    Mod+9 hotkey-overlay-title="Go to Workspace mon1-7" { focus-workspace-master "mon1-7"; }
+    Mod+0 hotkey-overlay-title="Go to Workspace mon3-2" { focus-workspace-master "mon3-2"; }
 
     Mod+Return hotkey-overlay-title="Open Terminal" {
         spawn "kitty" "sh" "-c" "tmux-leap goto ~" // || tmux new -A || tmux a || tmux"
     }
-    Mod+Grave hotkey-overlay-title="Master Column Toggle" {
-        spawn-sh "$HOME/.config/niri/scripts/niri-column-toggle.sh"
-    }
-    Mod+Shift+Grave hotkey-overlay-title="Pause/Resume Auto Master" {
-        spawn-sh "$HOME/.config/niri/scripts/niri-master-pause.sh"
-    }
+    Mod+Grave hotkey-overlay-title="Master Column Toggle" { toggle-master; }
+    Mod+Shift+Grave hotkey-overlay-title="Pause/Resume Auto Master" { toggle-auto-master; }
 
-    Mod+Shift+1 hotkey-overlay-title="Move Column to Workspace mon1-1" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-go.sh move mon1-1"; }
-    Mod+Shift+2 hotkey-overlay-title="Move Column to Workspace mon2-1" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-go.sh move mon2-1"; }
-    Mod+Shift+3 hotkey-overlay-title="Move Column to Workspace mon3-1" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-go.sh move mon3-1"; }
-    Mod+Shift+4 hotkey-overlay-title="Move Column to Workspace mon1-2" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-go.sh move mon1-2"; }
-    Mod+Shift+5 hotkey-overlay-title="Move Column to Workspace mon1-3" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-go.sh move mon1-3"; }
-    Mod+Shift+6 hotkey-overlay-title="Move Column to Workspace mon1-4" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-go.sh move mon1-4"; }
-    Mod+Shift+7 hotkey-overlay-title="Move Column to Workspace mon1-5" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-go.sh move mon1-5"; }
-    Mod+Shift+8 hotkey-overlay-title="Move Column to Workspace mon1-6" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-go.sh move mon1-6"; }
-    Mod+Shift+9 hotkey-overlay-title="Move Column to Workspace mon1-7" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-go.sh move mon1-7"; }
-    Mod+Shift+0 hotkey-overlay-title="Move Column to Workspace mon3-2" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-workspace-go.sh move mon3-2"; }
+    Mod+Shift+1 hotkey-overlay-title="Move Column to Workspace mon1-1" { move-column-to-workspace-master "mon1-1"; }
+    Mod+Shift+2 hotkey-overlay-title="Move Column to Workspace mon2-1" { move-column-to-workspace-master "mon2-1"; }
+    Mod+Shift+3 hotkey-overlay-title="Move Column to Workspace mon3-1" { move-column-to-workspace-master "mon3-1"; }
+    Mod+Shift+4 hotkey-overlay-title="Move Column to Workspace mon1-2" { move-column-to-workspace-master "mon1-2"; }
+    Mod+Shift+5 hotkey-overlay-title="Move Column to Workspace mon1-3" { move-column-to-workspace-master "mon1-3"; }
+    Mod+Shift+6 hotkey-overlay-title="Move Column to Workspace mon1-4" { move-column-to-workspace-master "mon1-4"; }
+    Mod+Shift+7 hotkey-overlay-title="Move Column to Workspace mon1-5" { move-column-to-workspace-master "mon1-5"; }
+    Mod+Shift+8 hotkey-overlay-title="Move Column to Workspace mon1-6" { move-column-to-workspace-master "mon1-6"; }
+    Mod+Shift+9 hotkey-overlay-title="Move Column to Workspace mon1-7" { move-column-to-workspace-master "mon1-7"; }
+    Mod+Shift+0 hotkey-overlay-title="Move Column to Workspace mon3-2" { move-column-to-workspace-master "mon3-2"; }
 
-    Mod+Ctrl+1 hotkey-overlay-title="Promote Column 1 to Master" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-column-move.sh 1"; }
-    Mod+Ctrl+2 hotkey-overlay-title="Promote Column 2 to Master" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-column-move.sh 2"; }
-    Mod+Ctrl+3 hotkey-overlay-title="Promote Column 3 to Master" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-column-move.sh 3"; }
-    Mod+Ctrl+4 hotkey-overlay-title="Promote Column 4 to Master" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-column-move.sh 4"; }
-    Mod+Ctrl+5 hotkey-overlay-title="Promote Column 5 to Master" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-column-move.sh 5"; }
-    Mod+Ctrl+6 hotkey-overlay-title="Promote Column 6 to Master" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-column-move.sh 6"; }
-    Mod+Ctrl+7 hotkey-overlay-title="Promote Column 7 to Master" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-column-move.sh 7"; }
-    Mod+Ctrl+8 hotkey-overlay-title="Promote Column 8 to Master" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-column-move.sh 8"; }
-    Mod+Ctrl+9 hotkey-overlay-title="Promote Column 9 to Master" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-column-move.sh 9"; }
-    Mod+Ctrl+0 hotkey-overlay-title="Promote Column 10 to Master" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-column-move.sh 10"; }
+    Mod+Ctrl+1 hotkey-overlay-title="Promote Column 1 to Master" { promote-column 1; }
+    Mod+Ctrl+2 hotkey-overlay-title="Promote Column 2 to Master" { promote-column 2; }
+    Mod+Ctrl+3 hotkey-overlay-title="Promote Column 3 to Master" { promote-column 3; }
+    Mod+Ctrl+4 hotkey-overlay-title="Promote Column 4 to Master" { promote-column 4; }
+    Mod+Ctrl+5 hotkey-overlay-title="Promote Column 5 to Master" { promote-column 5; }
+    Mod+Ctrl+6 hotkey-overlay-title="Promote Column 6 to Master" { promote-column 6; }
+    Mod+Ctrl+7 hotkey-overlay-title="Promote Column 7 to Master" { promote-column 7; }
+    Mod+Ctrl+8 hotkey-overlay-title="Promote Column 8 to Master" { promote-column 8; }
+    Mod+Ctrl+9 hotkey-overlay-title="Promote Column 9 to Master" { promote-column 9; }
+    Mod+Ctrl+0 hotkey-overlay-title="Promote Column 10 to Master" { promote-column 10; }
 
-    Mod+Ctrl+Shift+1 hotkey-overlay-title="Send Column to Index 1" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-column-send.sh 1"; }
-    Mod+Ctrl+Shift+2 hotkey-overlay-title="Send Column to Index 2" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-column-send.sh 2"; }
-    Mod+Ctrl+Shift+3 hotkey-overlay-title="Send Column to Index 3" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-column-send.sh 3"; }
-    Mod+Ctrl+Shift+4 hotkey-overlay-title="Send Column to Index 4" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-column-send.sh 4"; }
-    Mod+Ctrl+Shift+5 hotkey-overlay-title="Send Column to Index 5" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-column-send.sh 5"; }
-    Mod+Ctrl+Shift+6 hotkey-overlay-title="Send Column to Index 6" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-column-send.sh 6"; }
-    Mod+Ctrl+Shift+7 hotkey-overlay-title="Send Column to Index 7" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-column-send.sh 7"; }
-    Mod+Ctrl+Shift+8 hotkey-overlay-title="Send Column to Index 8" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-column-send.sh 8"; }
-    Mod+Ctrl+Shift+9 hotkey-overlay-title="Send Column to Index 9" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-column-send.sh 9"; }
-    Mod+Ctrl+Shift+0 hotkey-overlay-title="Send Column to Index 10" { spawn-sh "$HOME/.config/niri/scripts/priority-run.sh $HOME/.config/niri/scripts/niri-column-send.sh 10"; }
+    Mod+Ctrl+Shift+1 hotkey-overlay-title="Send Column to Index 1" { send-column 1; }
+    Mod+Ctrl+Shift+2 hotkey-overlay-title="Send Column to Index 2" { send-column 2; }
+    Mod+Ctrl+Shift+3 hotkey-overlay-title="Send Column to Index 3" { send-column 3; }
+    Mod+Ctrl+Shift+4 hotkey-overlay-title="Send Column to Index 4" { send-column 4; }
+    Mod+Ctrl+Shift+5 hotkey-overlay-title="Send Column to Index 5" { send-column 5; }
+    Mod+Ctrl+Shift+6 hotkey-overlay-title="Send Column to Index 6" { send-column 6; }
+    Mod+Ctrl+Shift+7 hotkey-overlay-title="Send Column to Index 7" { send-column 7; }
+    Mod+Ctrl+Shift+8 hotkey-overlay-title="Send Column to Index 8" { send-column 8; }
+    Mod+Ctrl+Shift+9 hotkey-overlay-title="Send Column to Index 9" { send-column 9; }
+    Mod+Ctrl+Shift+0 hotkey-overlay-title="Send Column to Index 10" { send-column 10; }
 
     Mod+BracketLeft hotkey-overlay-title="Consume/Expel Window Left" { consume-or-expel-window-left; }
     Mod+BracketRight hotkey-overlay-title="Consume/Expel Window Right" { consume-or-expel-window-right; }
