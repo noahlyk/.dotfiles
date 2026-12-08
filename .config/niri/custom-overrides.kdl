@@ -69,11 +69,11 @@ window-rule {
 }
 
 // Mouse runs at 3200 DPI (4x of 800): flat profile, speed = 1 + accel-speed,
-// so -0.75 is exactly 1/4 and the desktop feels like 800 DPI.
+// so -0.75 would match 800 DPI; -0.5 (half speed) is the preferred feel.
 input {
     mouse {
         accel-profile "flat"
-        accel-speed -0.75
+        accel-speed -0.5
     }
 }
 
