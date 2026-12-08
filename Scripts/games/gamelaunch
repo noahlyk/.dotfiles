@@ -32,9 +32,11 @@ USE_HDR=0 # new: --hdr option
 USE_CROSSHAIR=0 # new: --crosshair option
 CROSSHAIR_OVERLAY=0 # derived: flatpak targets get the overlay window, not the krosshair Vulkan layer
 USE_IMMEDIATE_FLIPS=1
-USE_RT=1
+USE_RT=0
+# gamescope --rt needs CAP_SYS_NICE; without it the flag only prints a warning
+getcap "$(command -v gamescope)" 2>/dev/null | grep -q cap_sys_nice && USE_RT=1
 PIN_IRQS=0
-USE_AUDIO=1 # new: --audio/--no-audio option (low-latency pipewire)
+USE_AUDIO=0 # --audio: force a 16-sample buffer. Off: the system quantum (64) is already low
 FLATPAK_APP_ID="" # set by presets whose target is a flatpak app id, not a binary
 FLATPAK_X11=0 # new: --x11/--wayland option (flatpak apps: drop wayland socket, run via XWayland)
 
@@ -117,7 +119,7 @@ while [[ $# -gt 0 ]]; do
           HUD_MODE="default"
           # No FPS cap (user preference). Nested refresh follows the display
           # (auto-detected from niri). Cap per launch if wanted:
-          # SOBER_FPS_CAP=N --refresh-rate=N. Roblox itself hard-caps near 240.
+          # SOBER_FPS_CAP=N --refresh-rate=N. Uncapped it reaches about 400 here.
           # NOTE: the mouse must poll at 1kHz or less (8kHz floods nested
           # gamescope with motion events and makes it lag on mouse movement).
           # No gamescope sensitivity multiplier: raw 1:1 mouse (niri's desktop
@@ -170,7 +172,6 @@ while [[ $# -gt 0 ]]; do
           PRECONFIG_ARGS=(-dx12)
           export VKD3D_CONFIG=descriptor_heap
           export __GL_TEARING_ALLOWED=1
-          export KWIN_DRM_NO_AMS=1
           ;;
         outlasttrials)
           HUD_MODE="default"
@@ -268,11 +269,14 @@ if [[ ${#GAME_ARGS[@]} -eq 0 && -z "$FLATPAK_APP_ID" ]]; then
   echo "  --vrr                Enable VRR/adaptive-sync" >&2
   echo "  --gamemode           Use gamemode" >&2
   echo "  --pin-irqs           Pin IRQs + game to dedicated CPU cores" >&2
-  echo "  --x11 / --wayland    Flatpak presets: force XWayland (sober default) or native Wayland" >&2
-  echo "  --no-audio           Disable low-latency PipeWire tuning (on by default)" >&2
+  echo "  --x11 / --wayland    Flatpak presets: force XWayland (sober-scope) or native Wayland (sober)" >&2
+  echo "  --audio              Force a 16-sample PipeWire buffer (off by default)" >&2
   echo "  --no-proton-wayland  Run Proton via XWayland (try if the game crashes / loses input)" >&2
   exit 1
 fi
+
+# irqbalance moves pinned interrupts right back, so pinning them is pointless then
+[[ "$PIN_IRQS" -eq 1 ]] && systemctl is-active --quiet irqbalance && PIN_IRQS=0
 
 # default stretch scaling when using gamescope
 [[ "$USE_SCOPE" -eq 1 && -z "$SCALE_MODE" ]] && SCALE_MODE="stretch"
@@ -318,11 +322,9 @@ fi
 
 # environment
 export IS_GAME=1
-export __GL_THREADED_OPTIMIZATION=1
 export __GL_YIELD=NOTHING
 export PROTON_ENABLE_WAYLAND="${PROTON_ENABLE_WAYLAND:-1}"
 export __GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1
-export PROTON_HEAP_DELAY_FREE=1
 
 # Fix stuttering caused by Steam Game Recorder (Steam's LD_PRELOAD injection)
 # Use --steam to preserve Steam overlay (but may cause stutter)
@@ -334,7 +336,11 @@ if [[ "$USE_STEAM" -eq 0 ]]; then
 fi
 
 # Proton performance options
-[[ "$USE_NTSYNC" -eq 1 ]] && export PROTON_USE_NTSYNC=1
+if [[ "$USE_NTSYNC" -eq 1 ]]; then export PROTON_USE_NTSYNC=1; else export PROTON_NO_NTSYNC=1; fi
+# --fps without gamescope: cap through DXVK (D3D9-11) and VKD3D (D3D12)
+if [[ -n "$FPS_CAP" && "$USE_SCOPE" -eq 0 ]]; then
+  export DXVK_FRAME_RATE="$FPS_CAP" VKD3D_FRAME_RATE="$FPS_CAP"
+fi
 [[ "$USE_DLSS" -eq 1 ]] && export PROTON_DLSS_UPGRADE=1
 [[ "$USE_HDR" -eq 1 ]] && export PROTON_ENABLE_HDR=1
 
@@ -443,13 +449,12 @@ fi
 # dry-run output
 if [[ "$DRY_RUN" -eq 1 ]]; then
   echo "IS_GAME=1"
-  echo "__GL_THREADED_OPTIMIZATION=1"
   echo "__GL_YIELD=NOTHING"
   echo "PROTON_ENABLE_WAYLAND=$PROTON_ENABLE_WAYLAND"
   echo "__GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1"
-  echo "PROTON_HEAP_DELAY_FREE=1"
   [[ "$USE_STEAM" -eq 0 ]] && echo "LD_PRELOAD=" && echo "DISABLE_VK_LAYER_VALVE_steam_overlay_1=1"
-  [[ "$USE_NTSYNC" -eq 1 ]] && echo "PROTON_USE_NTSYNC=1"
+  if [[ "$USE_NTSYNC" -eq 1 ]]; then echo "PROTON_USE_NTSYNC=1"; else echo "PROTON_NO_NTSYNC=1"; fi
+  [[ -n "$FPS_CAP" && "$USE_SCOPE" -eq 0 ]] && echo "DXVK_FRAME_RATE=$FPS_CAP VKD3D_FRAME_RATE=$FPS_CAP"
   [[ "$USE_DLSS" -eq 1 ]] && echo "PROTON_DLSS_UPGRADE=1"
   [[ "$USE_HDR" -eq 1 ]] && echo "PROTON_ENABLE_HDR=1"
   if [[ "$USE_VKBASALT" -eq 1 ]]; then
