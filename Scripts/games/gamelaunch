@@ -44,6 +44,7 @@ GAME_ARGS=()
 SOBER_FPS_PATCH=0     # preset flag: re-force Roblox FramerateCap before a real launch
 SOBER_COPY_MANGOHUD=0 # preset flag: copy host MangoHud.conf into the flatpak sandbox
 PIN_CPUS=""           # taskset CPU list for the game (e.g. 6-11 = one CCD)
+MOVE_BG=1             # --no-move-bg: leave background apps on every core
 
 PRECONFIG=""
 PRECONFIG_ARGS=()
@@ -226,6 +227,8 @@ while [[ $# -gt 0 ]]; do
     --scope) USE_SCOPE=1 ;;
     --no-scope) USE_SCOPE=0 ;;
     --pin-irqs) PIN_IRQS=1 ;;
+    --move-bg) MOVE_BG=1 ;;
+    --no-move-bg) MOVE_BG=0 ;;
     --x11) FLATPAK_X11=1 ;;
     --wayland) FLATPAK_X11=0 ;;
     --audio) USE_AUDIO=1 ;;
@@ -269,6 +272,7 @@ if [[ ${#GAME_ARGS[@]} -eq 0 && -z "$FLATPAK_APP_ID" ]]; then
   echo "  --vrr                Enable VRR/adaptive-sync" >&2
   echo "  --gamemode           Use gamemode" >&2
   echo "  --pin-irqs           Pin IRQs + game to dedicated CPU cores" >&2
+  echo "  --no-move-bg         Leave background apps on every core while playing (BG_CPUS, BG_APPS)" >&2
   echo "  --x11 / --wayland    Flatpak presets: force XWayland (sober-scope) or native Wayland (sober)" >&2
   echo "  --audio              Force a 16-sample PipeWire buffer (off by default)" >&2
   echo "  --no-proton-wayland  Run Proton via XWayland (try if the game crashes / loses input)" >&2
@@ -446,6 +450,17 @@ if [[ "$USE_AUDIO" -eq 1 ]]; then
   export PULSE_LATENCY_MSEC=1
 fi
 
+# Background apps move to the other CCD while the game runs, leaving the first one
+# to the game. Nothing is closed or throttled. Only on the 5900X layout (12 CPUs,
+# two CCDs); elsewhere set BG_CPUS.
+ONLINE_CPUS="$(cat /sys/devices/system/cpu/online)"
+if [[ -z "${BG_CPUS:-}" && "$ONLINE_CPUS" == 0-11 ]]; then
+  BG_CPUS=6-11
+  [[ "$PIN_CPUS" == 6-11 ]] && BG_CPUS=0-5
+fi
+[[ -n "${BG_CPUS:-}" ]] || MOVE_BG=0
+BG_APPS="${BG_APPS:-vesktop firefox steamwebhelper spotify obs qs}"
+
 # dry-run output
 if [[ "$DRY_RUN" -eq 1 ]]; then
   echo "IS_GAME=1"
@@ -503,6 +518,7 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
     echo
   fi
   [[ -n "$PIN_CPUS" ]] && echo "taskset -c $PIN_CPUS"
+  [[ "$MOVE_BG" -eq 1 ]] && echo "background ($BG_APPS) -> CPUs $BG_CPUS until the game exits"
   exit 0
 fi
 
@@ -556,6 +572,42 @@ check_memory() {
   fi
 }
 check_memory
+
+# Print a process and its children, never descending into the game itself (a
+# join link can start the game as a child of the browser).
+bg_tree() {
+  local pid=$1 game=$2 child
+  [[ "$pid" == "$game" ]] && return 0
+  echo "$pid"
+  for child in $(pgrep -P "$pid"); do bg_tree "$child" "$game"; done
+}
+
+# bg_set <cpu list> <game pid>: move every background app (all threads).
+bg_set() {
+  local cpus=$1 game=$2 app pid p
+  for app in $BG_APPS; do
+    for pid in $(pgrep -x "$app"); do
+      # The shell starts apps from its launcher, so move only the shell itself.
+      if [[ "$app" == qs ]]; then
+        taskset -a -p -c "$cpus" "$pid" >/dev/null 2>&1
+      else
+        for p in $(bg_tree "$pid" "$game"); do
+          taskset -a -p -c "$cpus" "$p" >/dev/null 2>&1
+        done
+      fi
+    done
+  done
+  return 0
+}
+
+# Detached helper: move now, restore when this script's PID (kept across exec) ends.
+if [[ "$MOVE_BG" -eq 1 ]]; then
+  BG_APPS="$BG_APPS" setsid -f bash -c "$(declare -f bg_tree bg_set)"'
+    bg_set "$1" "$2"
+    tail --pid="$2" -f /dev/null
+    bg_set "$3" "$2"
+  ' _ "$BG_CPUS" $$ "$ONLINE_CPUS" >/dev/null 2>&1 || true
+fi
 
 # launch plain mode
 if [[ "$USE_SCOPE" -eq 0 ]]; then
