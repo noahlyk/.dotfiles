@@ -61,6 +61,11 @@ input {
     // *-master, *-column and *-named-workspace actions below)
     auto-master
     swallow-unbound-mod-keys
+
+    // Mod+Z (undo-layout). undo-focus: "each" focus change is a step, "merge" makes a run of
+    // them one step, "ignore" undoes only rearrangements. undo-depth: steps kept, 0 turns it off.
+    undo-focus "each"
+    undo-depth 64
     // always centre, so every auto-master move warps (and niri marks it with a ring)
     warp-mouse-to-focus mode="center-xy-always"
     mod-key "Super"

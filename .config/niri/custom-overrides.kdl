@@ -87,6 +87,16 @@ input {
 // dms/cursor.kdl is regenerated, so cursor tweaks live here.
 cursor {
     hide-after-inactive-ms 3000
+    // The ring where niri moves the pointer (warp-mouse-to-focus, clicks that move a window).
+    warp-ring {
+        // off
+        // color "#ff00ff"   // unset: the focused window border's colors
+        radius 30
+        width 7
+        hold-ms 150          // full strength
+        fade-ms 250          // then fades out
+        min-distance 8       // shorter jumps get no ring
+    }
 }
 
 // ---- Look: depth without motion ---------------------------------------------
