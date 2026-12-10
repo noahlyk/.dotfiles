@@ -115,6 +115,9 @@ spawn-at-startup "wl-paste" "--watch" "cliphist" "store"
 // where open-focused rules also take you to firefox/keepassxc/kitty/obs/sober
 spawn-at-startup "steam" "-silent"
 spawn-at-startup "firefox"
+// The screen-share portal can get started before niri has a display (seen after a logout) and
+// then never offers screen capture, so OBS shows black. Restart it once niri is up.
+spawn-at-startup "systemctl" "--user" "restart" "xdg-desktop-portal.service"
 environment {
   XDG_CURRENT_DESKTOP "niri"
   QT_QPA_PLATFORM "wayland"
