@@ -4,6 +4,7 @@
 alias c='qalc'
 alias makepkg-atomic='~/Scripts/system/makepkg-atomic.sh'
 alias dl='~/Scripts/niri/download.sh'
+alias compress_videos='~/Scripts/video/compress_videos.sh'
 alias sudo='sudo ' # allows aliases with sudo
 alias tm='trash'
 alias ..='cd ..'
