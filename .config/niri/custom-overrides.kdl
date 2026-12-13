@@ -87,6 +87,10 @@ input {
 // dms/cursor.kdl is regenerated, so cursor tweaks live here.
 cursor {
     hide-after-inactive-ms 3000
+    // Hold the pointer on its monitor unless it speeds up towards the edge (px/s^2).
+    // 0: any slowing down stops it; -500: tolerate a little; higher: needs a real push.
+    // Needs niri-noahlyk 89fc105f or newer.
+    edge-resist { min-accel 0; }
     // The ring where niri moves the pointer (warp-mouse-to-focus, clicks that move a window).
     warp-ring {
         // off
