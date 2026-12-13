@@ -88,9 +88,9 @@ input {
 cursor {
     hide-after-inactive-ms 3000
     // Hold the pointer on its monitor unless it speeds up towards the edge (px/s^2).
-    // 0: any slowing down stops it; -500: tolerate a little; higher: needs a real push.
+    // Tested: 100000 feels right (50000 also fine, 200000 too much, below 50000 felt like placebo).
     // Needs niri-noahlyk 89fc105f or newer.
-    edge-resist { min-accel 0; }
+    edge-resist { min-accel 100000; }
     // The ring where niri moves the pointer (warp-mouse-to-focus, clicks that move a window).
     warp-ring {
         // off
