@@ -5,7 +5,7 @@
 //!
 //! keymux has no notion of a sticky key; it asks this mod, each time a key comes up with others
 //! still down, whether to send the stroke now (`send_early`). `deploy` copies this file into the
-//! keymux steno folder as it is; `+` is lyk's one extra key, stroke bit 23 (`extra_keys: ['+']`).
+//! keymux steno folder as it is; `+` is lyk's first extra key, stroke bit 23 (`extra_keys: ['+', 'ə']`; the vowel key `ə` is bit 24).
 //! See `site/reference/join-key.json`.
 
 /// The join key `+`'s stroke bit.

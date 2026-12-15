@@ -7,7 +7,7 @@
 //! keymux has no notion of a key that continues an outline; it asks this mod (`outline_continues`)
 //! about each stroke struck while it follows one, and never otherwise. It changes nothing about
 //! how strokes translate. `deploy` copies this file into the keymux steno folder as it is; `+` is
-//! lyk's one extra key, stroke bit 23 (`extra_keys: ['+']`). See
+//! lyk's first extra key, stroke bit 23 (`extra_keys: ['+', 'ə']`; the vowel key `ə` is bit 24). See
 //! `site/reference/punctuation.json` (outline notation) and `site/reference/join-key.json`.
 
 /// The join key `+`'s stroke bit.
