@@ -146,6 +146,16 @@ while [[ $# -gt 0 ]]; do
           export SDL_VIDEO_DRIVER=wayland
           PRECONFIG_ARGS=(-novid -nojoy -high -fullscreen -allow_third_party_software -ct allow -sdlaudiodriver pipewire)
           ;;
+        hamsteria)
+          HUD_MODE="default"
+          ;;
+        rocketleague)
+          PROTON_DXVK_LOWLATENCY=1
+          DXVK_CONFIG="d3d9.maxFrameRate = 141
+          dxgi.maxFrameRate = 141
+          dxgi.syncInterval = 0"
+          HUD_MODE="default"
+          ;;
         deadlock)
           HUD_MODE="default"
           USE_CROSSHAIR=1
