@@ -21,9 +21,7 @@
         hold_do_nothing_emits_tap: true,
     ),
     enabled_keyboards: [
-        "0c45:8092:0110:0003", // Epomaker HE80
-        "16c0:27db:0111:0003", // Glove80
-        "16c0:27d9:0111:0003" // Glove80
+        "*",
     ],
     // The two Glove80 halves (each a separate USB keyboard) act as one keyboard
     keyboard_groups: {
@@ -137,14 +135,15 @@
         "steno": (
             priority: 99,
             kind: Steno((
-                extra_keys: ['+'],
+                extra_keys: ['+', 'ə'],
                 layout_overrides: {
                     // The join key on the left index (T and G); star on the right index only (Y and H); Q is S
                     "*": Key(KC_Y),
                     "+": Key(KC_T),
+                    "ə": Key(KC_Q),
                     "+|G": Key(KC_G),
-                    // Q is the number bar: the left pinky reaches it one row up (S- is on A); the number row still works
-                    "#|Q": Key(KC_Q),
+                    // Q is the vowel key ə (S- is on A); the number bar # moved down to Z; the number row still works
+                    "#|Q": Key(KC_Z),
                 },
             )),
             remaps: {
@@ -166,14 +165,21 @@
     // Run by name from steno: {:run:screenshot} (lyk PHRO*PS) opens niri's region screenshot
     commands: {
         "screenshot": "niri msg action screenshot",
+        // The add window (lyk PHRO*D): lyk keeps the entry in its repo
+        "steno_add_save": "lyk add --save-hook",
     },
     overlay: (
-        extra_keys: ['+'],
+        extra_keys: ['+', 'ə'],
+        // Only the last few strokes above the keyboard, so what is behind stays readable
+        tape_lines: Some(6),
+        tape_fade_lines: 2,
+        // ə is drawn in the left hand's colour
+        extra_colors: {"ə": Left},
         overlay_overrides: {
             // The join key is its own tall column between the left hand and the star
             "+": ColumnBefore("*"),
-            // `#` is on Q: draw it over the top half of S- instead of as a bar
-            "#": SplitKey(slot: "S-", half: Top),
+            // `ə` is on Q: drawn over the top half of S-; `#` stays the bar
+            "ə": SplitKey(slot: "S-", half: Top),
         },
     ),
     per_keyboard_overrides: {
@@ -210,7 +216,7 @@
                 ),
                 "steno": (
                     kind: Steno((
-                        extra_keys: ['+'],
+                        extra_keys: ['+', 'ə'],
                         layout_overrides: {
                             "A-": Key(KC_SPC),
                             "O-": Key(KC_ENT),
@@ -218,9 +224,10 @@
                             "-U": Key(KC_BSPC),
                             "*": Key(KC_Y),
                             "+": Key(KC_T),
+                            "ə": Key(KC_Q),
                             "+|G": Key(KC_G),
-                            // Q is the number bar: the left pinky reaches it one row up (S- is on A); the number row still works
-                            "#|Q": Key(KC_Q),
+                            // Q is the vowel key ə (S- is on A); the number bar # moved down to Z; the number row still works
+                            "#|Q": Key(KC_Z),
                         },
                     )),
                     remaps: {
