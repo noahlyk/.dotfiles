@@ -91,6 +91,9 @@ cursor {
     // Tested: 100000 feels right (50000 also fine, 200000 too much, below 50000 felt like placebo).
     // Needs niri-noahlyk 89fc105f or newer.
     edge-resist { min-accel 100000; }
+    // Leaving a monitor sideways lands at the same relative height, so the tall one has no walls.
+    // Needs niri-noahlyk 7dd648ce or newer.
+    edge-map
     // The ring where niri moves the pointer (warp-mouse-to-focus, clicks that move a window).
     warp-ring {
         // off
