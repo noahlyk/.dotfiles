@@ -89,3 +89,7 @@ __pycache__/
 .config/kicad/
 .config/freerouting/
 .config/niri-calendar-todo/tasks.json
+
+# Plugin session stamps and ids; lyk's machine-local repo path
+.config/vercel-plugin/
+.config/lyk/repo
