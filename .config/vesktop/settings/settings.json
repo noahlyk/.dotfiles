@@ -636,7 +636,7 @@
         "authenticated": false,
         "url": "https://api.vencord.dev/",
         "settingsSync": false,
-        "settingsSyncVersion": 1796178557957
+        "settingsSyncVersion": 1796979196108
     },
     "nativeTitleBar": false,
     "disableBackgroundOptimization": true
