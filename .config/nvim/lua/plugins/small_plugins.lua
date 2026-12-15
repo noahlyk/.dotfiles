@@ -12,6 +12,13 @@ return {
     -- support at startup (a likely cause of Oil feeling laggy on launch). VeryLazy
     -- lets Oil paint first, then image.nvim initializes right after.
     event = "VeryLazy",
-    opts = { processor = "magick_cli", }
+    opts = {
+      processor = "magick_cli",
+      -- Unicode placeholders are text cells, so tmux panes, splits and scrolling move
+      -- and clip images with the text instead of leaving them painted on the screen.
+      kitty_method = "unicode-placeholders",
+      -- Hide images while their tmux window is not the visible one (needs visual-activity off).
+      tmux_show_only_in_active_window = true,
+    }
   },
 }

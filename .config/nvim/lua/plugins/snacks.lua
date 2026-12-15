@@ -117,6 +117,12 @@ return {
     }
   },
   init = function()
+    -- Inside tmux, snacks image detection (XTVERSION query) can come back as "tmux" or time
+    -- out, which turns images off. Ask tmux for the real client terminal instead.
+    if vim.env.TMUX and not vim.env.SNACKS_KITTY then
+      local ok, out = pcall(vim.fn.system, { "tmux", "display-message", "-p", "#{client_termname}" })
+      if ok and vim.trim(out) == "xterm-kitty" then vim.env.SNACKS_KITTY = "1" end
+    end
     vim.api.nvim_create_autocmd("User", {
       pattern = "VeryLazy",
       callback = function()
