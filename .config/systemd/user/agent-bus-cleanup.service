@@ -1,0 +1,6 @@
+[Unit]
+Description=Agent bus cleanup
+[Service]
+Type=oneshot
+ExecStart=%h/.claude/bus/cleanup.sh
+Nice=15
