@@ -160,6 +160,11 @@ while [[ $# -gt 0 ]]; do
           ;;
         thefinals)
           USE_SCOPE=1
+          # gamescope's grabbed pointer gets raw motion, but niri scales the
+          # desktop pointer by 1 + accel-speed (flat profile, -0.5 => 0.5x), so
+          # menus ran 2x faster in-game. 0.5 matches; also halves aim, so
+          # double the in-game sens. Override: --sens=N or SCOPE_SENS=N.
+          SCOPE_SENS="${SCOPE_SENS:-0.5}"
           HUD_MODE="default"
           USE_CROSSHAIR=1
           PIN_IRQS=1
