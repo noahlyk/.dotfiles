@@ -1,0 +1,35 @@
+// keymux overlay theme, written by matugen from the Material palette of the wallpaper.
+// Template: examples/matugen/keymux-overlay-theme.ron in the keymux repository (see the README,
+// "Colours and frosted glass"). Edit the template, not the file it writes: it is written again
+// on every theme change, and the overlay reads it again each time.
+//
+// - Unlit keys: the palette's surface, see-through, so the compositor's blur behind them reads
+//   as frosted glass tinted like the rest of the desktop; a faint outline and a soft dark rim.
+// - Lit keys: the usual four groups (left hand amber, vowels blue, right hand purple, star / # /
+//   join green), each turned toward the palette's primary colour (harmonize moves a hue at most
+//   15 degrees), so they sit in the palette and stay four clearly different colours whatever the
+//   wallpaper is. Their letters are the palette's darkest primary tone.
+// - The tape's text and the letters on unlit keys (nearly clear) float over any window, so they
+//   are always the dark scheme's light text on a dark halo, in light mode too.
+(
+    key: "#1a191f38",
+    outline: "#77747ea0",
+    rim: "#00000046",
+    rim_lit: "#0000005a",
+    label: "#e9e3eff0",
+    label_lit: "#130042",
+
+    left: "#ef6c8c",
+    vowel: "#f7b6db",
+    right: "#957bf4",
+    misc: "#5fe0b0",
+
+    words: "#e9e3ef",
+    strokes: "#aea9b5",
+    gone: "#77747e",
+    unmatched: "#f97386",
+    hint: "#60b9bf",
+    resolved: "#e6b8ff",
+    shadow: "#0f0e12",
+    panel: "#0f0e12",
+)

@@ -5,3 +5,9 @@
 [templates.niri-neon-border]
 input_path = "~/.config/matugen/templates/niri-neon-border.kdl"
 output_path = "~/.config/niri/neon-border.kdl"
+
+# keymux overlay colours (template from the keymux repo, examples/matugen/). The overlay
+# reads the file again whenever it is written.
+[templates.keymux-overlay]
+input_path = "~/.config/matugen/templates/keymux-overlay-theme.ron"
+output_path = "~/.config/keymux/overlay-theme.ron"
